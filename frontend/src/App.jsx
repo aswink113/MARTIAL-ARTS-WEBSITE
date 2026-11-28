@@ -357,8 +357,22 @@ function ScrollDisciplineStory({ courses }) {
     window.scrollTo({ top: targetTop, behavior: 'smooth' });
   };
 
+  const beltNames = ['KARATE', 'KUNG-FU', 'BOXING', 'SELF-DEFENSE'];
+  const beltLoop = [...beltNames, ...beltNames, ...beltNames, ...beltNames];
+
   return (
     <section className="gt-scroll-track" ref={trackRef}>
+      <div className="gt-black-belt-ticker" aria-label="Core Disciplines">
+        <div className="gt-black-belt-track">
+          {beltLoop.map((name, idx) => (
+            <span className="gt-black-belt-item" key={`${name}-${idx}`}>
+              <span>{name}</span>
+              <i className="gt-black-belt-stripe" aria-hidden="true" />
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="gt-scroll-sticky-view">
         <div className="wrap">
           <h2 className="gt-scroll-section-heading">
@@ -537,7 +551,12 @@ const BATCH_CATEGORIES = [
 ];
 
 function BranchesAndBatchesSection() {
-  const loopInstructors = [...SENIOR_INSTRUCTORS, ...SENIOR_INSTRUCTORS];
+  const loopInstructors = [
+    ...SENIOR_INSTRUCTORS,
+    ...SENIOR_INSTRUCTORS,
+    ...SENIOR_INSTRUCTORS,
+    ...SENIOR_INSTRUCTORS,
+  ];
   const angleStep = 360 / loopInstructors.length;
 
   return (
@@ -655,6 +674,21 @@ function BranchesAndBatchesSection() {
 function Home({ data }) {
   const headCoach = data.instructors?.[0];
   const topAchievements = (data.achievements || []).slice(0, 3);
+  const founderRef = useRef(null);
+  const [founderInView, setFounderInView] = useState(false);
+
+  useEffect(() => {
+    const el = founderRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setFounderInView(entry.isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
@@ -662,49 +696,93 @@ function Home({ data }) {
 
       <ScrollDisciplineStory courses={data.courses || []} />
 
-      <section className="gt-founder-section">
+      <section
+        ref={founderRef}
+        className={`gt-founder-section ${founderInView ? 'is-inview' : ''}`}
+      >
         <div className="wrap">
           <div className="gt-founder-split">
-            <div className="gt-founder-photo-frame">
-              <div className="gt-founder-photo-placeholder">
-                <span className="gt-founder-monogram">KN</span>
-                <strong>Kyoshi Nazar Master</strong>
-                <small>Founder Portrait Space</small>
+            <div className="gt-founder-left-col">
+              <div className="gt-founder-photo-frame" aria-label="Founder Portrait Frame">
+                <div className="gt-founder-photo-clean">
+                  <svg className="gt-founder-crest-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                    <circle cx="60" cy="60" r="48" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 4" />
+                    <circle cx="60" cy="60" r="34" stroke="currentColor" strokeWidth="1" />
+                    <path d="M60 22v76M22 60h76" stroke="currentColor" strokeWidth="0.8" opacity="0.5" />
+                  </svg>
+                </div>
               </div>
-              <div className="gt-founder-photo-caption">
-                <span>Est. 2003 &bull; Kozhikode</span>
-                <strong>8th Dan Black Belt</strong>
+
+              <div className="gt-founder-tribute-medals">
+                <div className="gt-tribute-medal">
+                  <span className="gt-medal-icon-circle">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="9" r="5" />
+                      <path d="M9.5 13.5L8 21l4-2.2L16 21l-1.5-7.5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>8th Dan Black Belt</strong>
+                    <span>Karate Grandmaster</span>
+                  </div>
+                </div>
+                <div className="gt-tribute-medal">
+                  <span className="gt-medal-icon-circle">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M12 2l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 15.4l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9L12 2z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Chief Kung-Fu Master</strong>
+                    <span>Kerala &bull; 40+ Years</span>
+                  </div>
+                </div>
+                <div className="gt-tribute-medal">
+                  <span className="gt-medal-icon-circle">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.65-7 10-7 10z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>AIMMA Core &amp; Ayurveda</strong>
+                    <span>Marma &amp; Community Service</span>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div className="gt-founder-content">
-              <p className="eyebrow" style={{ color: '#99620C' }}>FOUNDER&apos;S LEGACY &bull; MEMORIAL TRIBUTE</p>
+              <div className="gt-founder-kicker-row">
+                <p className="eyebrow" style={{ color: '#99620C', margin: 0 }}>FOUNDER&apos;S LEGACY &bull; MEMORIAL TRIBUTE</p>
+                <span className="gt-founder-est-pill">Est. 2003 &bull; Kozhikode</span>
+              </div>
               <h2 className="gt-founder-title">
                 Kyoshi Nazar Master <small>(Late)</small>
               </h2>
-              <p className="gt-founder-subtitle">
-                Visionary Founder of Green Track Martial Arts Academy &bull; Chief Kung-Fu Master of Kerala
-              </p>
+              <div className="gt-founder-accent-bar" />
 
-              <div className="gt-founder-pills">
-                <span>8th Dan Black Belt (Karate)</span>
-                <span>40+ Years Experience</span>
-                <span>AIMMA Core Member</span>
-                <span>Ayurveda &amp; Marma Specialist</span>
-              </div>
-
-              <div className="gt-founder-highlights">
-                <div className="gt-founder-highlight-item">
-                  <strong>Academy Foundation (Est. 2003)</strong>
-                  <p>Established Green Track in Kozhikode to cultivate discipline, character, and physical mastery across generations.</p>
-                </div>
-                <div className="gt-founder-highlight-item">
-                  <strong>Combat &amp; Healing Mastery</strong>
-                  <p>Combined traditional Karate and Kung-Fu excellence with authentic Ayurveda and Marma holistic care.</p>
-                </div>
-                <div className="gt-founder-highlight-item">
-                  <strong>Lifelong Community Service</strong>
-                  <p>Remembered for distributing books and umbrellas to students, supporting local football tournaments, and aiding underprivileged families.</p>
+              <div className="gt-founder-story-box">
+                <p>
+                  Kyoshi Nazar Master was the visionary founder and guiding pillar behind Green Track Martial Arts
+                  Academy, established in 2003. Holding an 8th Dan Black Belt in Karate, recognized as the Chief Kung-Fu
+                  Master of Kerala, and serving as a Core Member of AIMMA, he dedicated more than four decades of
+                  his life to mastering, teaching, and advancing martial arts across the region.
+                </p>
+                <p>
+                  Beyond technical mastery in Karate, Kung-Fu, and traditional disciplines, Kyoshi Nazar Master
+                  possessed deep knowledge of Ayurveda and Marma treatment—reflecting a holistic philosophy uniting
+                  physical strength, internal wellness, and human resilience. His mentorship shaped generations of
+                  disciplined students and dedicated instructors.
+                </p>
+                <p>
+                  Equally central to his life was community service and social responsibility. From distributing books and
+                  umbrellas to students, to supporting local football tournaments and extending financial aid to
+                  underprivileged families and learners, his legacy endures in every student and instructor of the Academy.
+                </p>
+                <div className="gt-founder-story-foot">
+                  <span>40+ Years of Mastery</span>
+                  <span>Ayurveda &amp; Marma Healing</span>
+                  <span>Lifelong Humanitarian Service</span>
                 </div>
               </div>
             </div>
