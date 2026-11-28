@@ -39,7 +39,7 @@ class CourseForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'skills_covered': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'prerequisites': forms.TextInput(attrs={'class': 'form-control'}),
-            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1.6', 'data-crop-label': 'Course Card (16:10)'}),
             'age_category': forms.Select(attrs={'class': 'form-select'}),
             'age_group': forms.TextInput(attrs={'class': 'form-control'}),
             'level': forms.Select(attrs={'class': 'form-select'}),
@@ -68,7 +68,7 @@ class InstructorForm(forms.ModelForm):
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'role': forms.TextInput(attrs={'class': 'form-control'}),
             'is_head_coach': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'photo': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '0.8', 'data-crop-label': 'Instructor Portrait (4:5)'}),
             'disciplines': forms.TextInput(attrs={'class': 'form-control'}),
             'rank_grade': forms.TextInput(attrs={'class': 'form-control'}),
             'qualifications': forms.TextInput(attrs={'class': 'form-control'}),
@@ -125,7 +125,7 @@ class GalleryItemForm(forms.ModelForm):
             'category': forms.Select(attrs={'class': 'form-select'}),
             'media_type': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={'class': 'form-control'}),
-            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1.3333', 'data-crop-label': 'Gallery Card (4:3)'}),
             'video_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.youtube.com/watch?v=...'}),
             'caption': forms.TextInput(attrs={'class': 'form-control'}),
             'event_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -149,7 +149,7 @@ class AchievementForm(forms.ModelForm):
             'consent_confirmed': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'certificate_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'certificate_image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1.3333', 'data-crop-label': 'Achievement Card (4:3)'}),
             'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
@@ -189,7 +189,7 @@ class WebsiteAppearanceForm(forms.ModelForm):
         model = SiteSettings
         fields = ['logo', 'primary_color', 'action_color', 'accent_color', 'show_fees_publicly']
         widgets = {
-            'logo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'logo': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1', 'data-crop-label': 'Academy Logo (1:1)'}),
             'primary_color': forms.TextInput(attrs={'class': 'form-control', 'type': 'color'}),
             'action_color': forms.TextInput(attrs={'class': 'form-control', 'type': 'color'}),
             'accent_color': forms.TextInput(attrs={'class': 'form-control', 'type': 'color'}),
@@ -208,7 +208,7 @@ class BannerForm(forms.ModelForm):
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'subtitle': forms.TextInput(attrs={'class': 'form-control'}),
             'proof_point': forms.TextInput(attrs={'class': 'form-control'}),
-            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1.7778', 'data-crop-label': 'Hero / Banner (16:9)'}),
             'button_text': forms.TextInput(attrs={'class': 'form-control'}),
             'button_url': forms.TextInput(attrs={'class': 'form-control'}),
             'secondary_button_text': forms.TextInput(attrs={'class': 'form-control'}),

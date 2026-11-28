@@ -92,11 +92,7 @@ function Site({ data }) {
       <header id="gtMainHeader" className={headerClass}>
         <nav className={`nav wrap ${isHome ? 'gt-navbar-hero' : 'gt-navbar-inner'}`} aria-label="Main navigation">
           <Link className="brand" to="/">
-            {settings.logo ? (
-              <img src={settings.logo} alt={settings.academy_name || 'Greentrack'} />
-            ) : (
-              <span className="brand-mark">GT</span>
-            )}
+            <img src="/static/images/greentrack-logo.png" alt={settings.academy_name || 'Greentrack'} />
             <span>
               {settings.academy_name || 'Greentrack Martial Arts'}
               <small>KUNG-FU KARATE</small>
@@ -358,7 +354,7 @@ function ScrollDisciplineStory({ courses }) {
   };
 
   const beltNames = ['KARATE', 'KUNG-FU', 'BOXING', 'SELF-DEFENSE'];
-  const beltLoop = [...beltNames, ...beltNames, ...beltNames, ...beltNames];
+  const beltLoop = Array.from({ length: 8 }, () => beltNames).flat();
 
   return (
     <section className="gt-scroll-track" ref={trackRef}>
@@ -1363,11 +1359,7 @@ function Footer({ data }) {
           <div className="gt-footer-top-grid">
             <div className="gt-footer-brand-col">
               <div className="gt-footer-brand-row">
-                {s.logo ? (
-                  <img src={s.logo} alt={s.academy_name || 'Greentrack'} className="gt-footer-logo-img" />
-                ) : (
-                  <span className="brand-mark gt-footer-brand-mark">GT</span>
-                )}
+                <img src="/static/images/greentrack-logo.png" alt={s.academy_name || 'Greentrack'} className="gt-footer-logo-img" />
                 <span className="gt-footer-brand-name">{s.academy_name || 'GREENTRACK MARTIAL ARTS'}</span>
               </div>
               <h3 className="gt-footer-headline">Master the mind.<br />Command the body.</h3>

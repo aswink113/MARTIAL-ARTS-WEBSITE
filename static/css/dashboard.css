@@ -1,16 +1,23 @@
-/* Greentrack Martial Arts — Branded Staff Management Portal */
+/* Greentrack Martial Arts — Liquid Glassmorphism Staff Management Portal */
 :root {
-  --portal-navy: #14243A;
-  --portal-navy-deep: #0D1829;
-  --portal-red: #D83A3A;
+  --portal-bg: #07090F;
+  --portal-red: #E51E2A;
   --portal-gold: #E6A23C;
-  --portal-bg: #F4F6FA;
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--portal-bg);
-  color: #1A2433;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(229, 30, 42, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 86% 18%, rgba(230, 162, 60, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 72% 85%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+    linear-gradient(145deg, #06080E 0%, #0D1220 55%, #130B14 100%);
+  background-attachment: fixed;
+  color: #F1F5F9;
+  min-height: 100vh;
 }
 
 .portal-wrapper {
@@ -19,8 +26,11 @@ body {
 }
 
 .portal-sidebar {
-  width: 265px;
-  background: linear-gradient(180deg, var(--portal-navy-deep) 0%, var(--portal-navy) 100%);
+  width: 268px;
+  background: rgba(11, 15, 26, 0.72);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
   flex-shrink: 0;
   display: flex;
@@ -36,9 +46,9 @@ body {
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(230, 162, 60, 0.78);
   font-weight: 700;
-  padding: 0.9rem 1.25rem 0.35rem;
+  padding: 0.95rem 1.25rem 0.35rem;
 }
 
 .portal-nav-link {
@@ -46,7 +56,7 @@ body {
   align-items: center;
   gap: 0.65rem;
   padding: 0.62rem 1.25rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(241, 245, 249, 0.82);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
@@ -60,7 +70,7 @@ body {
 }
 
 .portal-nav-link.active {
-  background: rgba(216, 58, 58, 0.16);
+  background: linear-gradient(90deg, rgba(229, 30, 42, 0.24) 0%, rgba(229, 30, 42, 0.05) 100%);
   color: #FFFFFF;
   border-left-color: var(--portal-red);
   font-weight: 700;
@@ -71,11 +81,17 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  color: #F1F5F9;
 }
 
 .portal-topbar {
-  background: #FFFFFF;
-  border-bottom: 1px solid #E2E8F0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(13, 18, 30, 0.68);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   padding: 0.85rem 1.5rem;
   display: flex;
   justify-content: space-between;
@@ -84,38 +100,160 @@ body {
 }
 
 .portal-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(20, 36, 58, 0.04);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow);
+  color: #F1F5F9;
 }
 
 .portal-stat-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-top: 4px solid var(--portal-navy);
-  border-radius: 14px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  border-top: 4px solid rgba(255, 255, 255, 0.45);
+  border-radius: 18px;
   padding: 1.25rem;
-  box-shadow: 0 4px 14px rgba(20, 36, 58, 0.04);
+  box-shadow: var(--glass-shadow);
   height: 100%;
+  color: #F1F5F9;
 }
 
 .portal-stat-card.accent-red { border-top-color: var(--portal-red); }
 .portal-stat-card.accent-gold { border-top-color: var(--portal-gold); }
-.portal-stat-card.accent-green { border-top-color: #16A34A; }
+.portal-stat-card.accent-green { border-top-color: #22C55E; }
 
-.portal-login-bg {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #0D1829 0%, #14243A 55%, #1E3452 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
+/* Liquid Glass Modals */
+.modal-content {
+  background: linear-gradient(155deg, rgba(20, 26, 42, 0.92) 0%, rgba(12, 16, 28, 0.94) 100%) !important;
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  color: #F1F5F9 !important;
 }
 
-.status-badge-New { background: #DBEAFE; color: #1E40AF; }
-.status-badge-Contacted { background: #FEF3C7; color: #92400E; }
-.status-badge-Trial { background: #EDE9FE; color: #5B21B6; }
-.status-badge-Approved { background: #DCFCE7; color: #166534; }
-.status-badge-Waitlisted { background: #E2E8F0; color: #334155; }
-.status-badge-Rejected { background: #FEE2E2; color: #991B1B; }
+.modal-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Visibility Overrides for Bootstrap Light Utility Classes on Glass Surfaces */
+.portal-main .text-dark,
+.modal-content .text-dark {
+  color: #FFFFFF !important;
+}
+
+.portal-main .text-muted,
+.modal-content .text-muted,
+.portal-main .form-text,
+.modal-content .form-text {
+  color: rgba(226, 232, 240, 0.72) !important;
+}
+
+.portal-main .bg-light,
+.portal-main .bg-white,
+.modal-content .bg-light,
+.modal-content .bg-white {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #F8FAFC !important;
+}
+
+.portal-main .border,
+.portal-main .border-top,
+.portal-main .border-bottom,
+.modal-content .border {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.portal-main .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #F1F5F9;
+  --bs-table-border-color: rgba(255, 255, 255, 0.1);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.06);
+  --bs-table-hover-color: #FFFFFF;
+}
+
+.portal-main .table-light,
+.portal-main .table thead th {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FCD34D !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.portal-main .btn-outline-dark,
+.modal-content .btn-outline-dark {
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.portal-main .btn-outline-dark:hover,
+.modal-content .btn-outline-dark:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #FFFFFF !important;
+}
+
+.portal-main .btn-outline-secondary,
+.modal-content .btn-outline-secondary {
+  color: #CBD5E1 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.portal-main .btn-outline-secondary:hover,
+.modal-content .btn-outline-secondary:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+.portal-main .btn-close,
+.modal-content .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Glass Form Controls */
+.portal-card .form-control,
+.portal-card .form-select,
+.modal-content .form-control,
+.modal-content .form-select {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 0.56rem 0.85rem;
+  font-size: 0.92rem;
+}
+
+.portal-card .form-control::placeholder,
+.modal-content .form-control::placeholder {
+  color: rgba(226, 232, 240, 0.48);
+}
+
+.portal-card .form-control:focus,
+.portal-card .form-select:focus,
+.modal-content .form-control:focus,
+.modal-content .form-select:focus {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(230, 162, 60, 0.72);
+  box-shadow: 0 0 0 3px rgba(229, 30, 42, 0.2);
+  color: #FFFFFF;
+}
+
+.portal-card .form-select option,
+.modal-content .form-select option {
+  background: #111827;
+  color: #FFFFFF;
+}
+
+.status-badge-New { background: rgba(59, 130, 246, 0.22); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.4); }
+.status-badge-Contacted { background: rgba(245, 158, 11, 0.22); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
+.status-badge-Trial { background: rgba(139, 92, 246, 0.24); color: #C4B5FD; border: 1px solid rgba(139, 92, 246, 0.4); }
+.status-badge-Approved { background: rgba(34, 197, 94, 0.22); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.4); }
+.status-badge-Waitlisted { background: rgba(148, 163, 184, 0.2); color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.35); }
+.status-badge-Rejected { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); }

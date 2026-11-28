@@ -6,7 +6,7 @@
 {% block content %}
 <div class="row g-4">
   <div class="col-lg-5">
-    <div class="portal-card p-4 mb-4">
+    <div class="portal-card p-4">
       <h2 class="h5 fw-bold mb-3">Brand Logo, Colours &amp; Fee Display</h2>
       <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
@@ -31,40 +31,33 @@
   </div>
 
   <div class="col-lg-7">
-    <div class="portal-card p-4 mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold mb-0">{% if editing_banner %}Edit Hero Banner{% else %}Add Home Hero Banner{% endif %}</h2>
+    <div class="portal-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h3 class="h5 fw-bold mb-0">Configured Banners ({{ banners|length }})</h3>
+          <small class="text-muted">Manage hero banners and call-to-action links.</small>
+        </div>
         {% if editing_banner %}
-          <a href="{% url 'academy_panel:manage_appearance' %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+          <a href="{% url 'academy_panel:manage_appearance' %}" class="btn btn-danger fw-bold">
+            <i class="bi bi-plus-lg me-1"></i>Add Hero Banner
+          </a>
+        {% else %}
+          <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#bannerFormModal">
+            <i class="bi bi-plus-lg me-1"></i>Add Hero Banner
+          </button>
         {% endif %}
       </div>
-      <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="save_banner">
-        {% if editing_banner %}<input type="hidden" name="banner_id" value="{{ editing_banner.pk }}">{% endif %}
-        <div class="row g-2">
-          {% for field in banner_form %}
-            <div class="col-md-6 mb-2">
-              {% if field.field.widget.input_type == 'checkbox' %}
-                <div class="form-check mt-3">{{ field }} <label class="form-check-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
-              {% else %}
-                <label class="form-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-              {% endif %}
-            </div>
-          {% endfor %}
-        </div>
-        <button type="submit" class="btn btn-dark mt-2 fw-bold">{% if editing_banner %}Update Banner{% else %}Add Hero Banner{% endif %}</button>
-      </form>
-    </div>
 
-    <div class="portal-card p-4">
-      <h3 class="h5 fw-bold mb-3">Configured Banners ({{ banners|length }})</h3>
       {% for b in banners %}
-        <div class="border rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center gap-2">
-          <div>
-            <div class="fw-bold">{{ b.title }}</div>
-            <small class="text-muted">{{ b.subtitle|truncatechars:70 }}</small>
+        <div class="border rounded-3 p-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="d-flex align-items-center gap-3">
+            {% if b.image %}
+              <img src="{{ b.image.url }}" alt="{{ b.title }}" class="rounded-2 border" style="width: 72px; height: 42px; object-fit: cover;">
+            {% endif %}
+            <div>
+              <div class="fw-bold">{{ b.title }}</div>
+              <small class="text-muted">{{ b.subtitle|truncatechars:70 }}</small>
+            </div>
           </div>
           <div class="d-flex gap-1">
             <a href="?edit_banner={{ b.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
@@ -88,4 +81,56 @@
     </div>
   </div>
 </div>
+
+<!-- Add / Edit Hero Banner Modal -->
+<div class="modal fade" id="bannerFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">{% if editing_banner %}Edit Hero Banner{% else %}Add Home Hero Banner{% endif %}</h5>
+        {% if editing_banner %}
+          <a href="{% url 'academy_panel:manage_appearance' %}" class="btn-close" aria-label="Close"></a>
+        {% else %}
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        {% endif %}
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        <div class="modal-body">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_banner">
+          {% if editing_banner %}<input type="hidden" name="banner_id" value="{{ editing_banner.pk }}">{% endif %}
+          <div class="row g-3">
+            {% for field in banner_form %}
+              <div class="{% if field.name == 'image' %}col-12{% else %}col-md-6{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  <div class="form-check mt-2">{{ field }} <label class="form-check-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+                {% else %}
+                  <label class="form-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          {% if editing_banner %}
+            <a href="{% url 'academy_panel:manage_appearance' %}" class="btn btn-outline-secondary">Cancel</a>
+          {% else %}
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          {% endif %}
+          <button type="submit" class="btn btn-dark fw-bold px-4">{% if editing_banner %}Update Banner{% else %}Add Hero Banner{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if editing_banner or banner_form.errors %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('bannerFormModal');
+    if (el && typeof bootstrap !== 'undefined') new bootstrap.Modal(el).show();
+  });
+</script>
+{% endif %}
 {% endblock %}

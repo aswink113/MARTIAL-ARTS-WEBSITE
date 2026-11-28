@@ -10,54 +10,419 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+    :root {
+      --gt-bg: #07090F;
+      --gt-crimson: #E51E2A;
+      --gt-gold: #E6A23C;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--gt-bg);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Dojo Background */
+    .gt-login-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(229, 30, 42, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(230, 162, 60, 0.16) 0%, transparent 45%),
+        linear-gradient(145deg, #06080D 0%, #0D111C 55%, #160B12 100%);
+    }
+
+    .gt-login-grid {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 52px 52px;
+      animation: gt-grid-drift 26s linear infinite;
+    }
+
+    @keyframes gt-grid-drift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(52px, 52px, 0); }
+    }
+
+    .gt-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.55;
+      will-change: transform;
+    }
+
+    .gt-orb-1 {
+      width: 420px;
+      height: 420px;
+      top: -110px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(229, 30, 42, 0.72), transparent 70%);
+      animation: gt-orb-float-1 14s ease-in-out infinite alternate;
+    }
+
+    .gt-orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -120px;
+      right: -70px;
+      background: radial-gradient(circle, rgba(230, 162, 60, 0.62), transparent 70%);
+      animation: gt-orb-float-2 16s ease-in-out infinite alternate;
+    }
+
+    .gt-orb-3 {
+      width: 260px;
+      height: 260px;
+      top: 42%;
+      left: 48%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.35), transparent 70%);
+      animation: gt-orb-float-3 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes gt-orb-float-1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 60px) scale(1.14); }
+    }
+
+    @keyframes gt-orb-float-2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, -65px) scale(1.12); }
+    }
+
+    @keyframes gt-orb-float-3 {
+      0% { transform: translate(-50%, -50%) scale(0.95); }
+      100% { transform: translate(-35%, -62%) scale(1.18); }
+    }
+
+    /* Glassmorphism Split Card */
+    .gt-login-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      border-radius: 26px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      background: rgba(16, 20, 32, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      box-shadow:
+        0 32px 84px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      animation: gt-card-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes gt-card-enter {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gt-login-brand {
+      padding: 2.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(155deg, rgba(229, 30, 42, 0.16) 0%, rgba(11, 14, 24, 0.35) 65%, rgba(230, 162, 60, 0.12) 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .gt-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #FCD34D;
+      background: rgba(230, 162, 60, 0.14);
+      border: 1px solid rgba(230, 162, 60, 0.32);
+      width: fit-content;
+    }
+
+    .gt-brand-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.35rem;
+      line-height: 1.02;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .gt-brand-sub {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .gt-brand-features {
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 2rem;
+    }
+
+    .gt-brand-feat {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.68rem 0.9rem;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .gt-brand-feat i {
+      color: var(--gt-gold);
+      font-size: 1rem;
+    }
+
+    .gt-login-form-pane {
+      padding: 2.75rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .gt-form-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin: 0 0 0.25rem;
+    }
+
+    .gt-form-caption {
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.62);
+      margin-bottom: 1.65rem;
+    }
+
+    .gt-field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .gt-login-form-pane .form-control {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 0.78rem 1rem;
+      font-size: 0.95rem;
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .gt-login-form-pane .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .gt-login-form-pane .form-control:focus {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(230, 162, 60, 0.65);
+      box-shadow: 0 0 0 3px rgba(229, 30, 42, 0.2);
+      color: #FFFFFF;
+    }
+
+    .gt-pw-wrap {
+      position: relative;
+    }
+
+    .gt-pw-wrap .form-control {
+      padding-right: 2.85rem;
+    }
+
+    .gt-pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 0.25rem 0.4rem;
+      cursor: pointer;
+    }
+
+    .gt-pw-toggle:hover {
+      color: #FFFFFF;
+    }
+
+    .gt-submit-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #E51E2A 0%, #B8141E 100%);
+      box-shadow: 0 12px 28px rgba(229, 30, 42, 0.36);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gt-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(229, 30, 42, 0.48);
+    }
+
+    .gt-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.62);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .gt-back-link:hover {
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 767px) {
+      .gt-login-shell {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+      }
+
+      .gt-login-brand {
+        display: none;
+      }
+
+      .gt-login-form-pane {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
 </head>
-<body class="portal-login-bg">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-md-6 col-lg-5 col-xl-4">
-        <div class="portal-card p-4 p-md-5 shadow-lg border-0">
-          <div class="text-center mb-4">
-            {% if site_settings.logo %}
-              <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.academy_name }}" height="52" class="mb-2 rounded-2">
-            {% else %}
-              <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-dark text-white fw-bold fs-4 mb-2" style="width: 54px; height: 54px; border-bottom: 4px solid #D83A3A;">
-                GT
-              </div>
-            {% endif %}
-            <h1 class="h3 fw-bold mb-1" style="color: #14243A;">{{ site_settings.academy_name }}</h1>
-            <p class="small text-muted mb-0">Academy Admin Panel Sign In</p>
-          </div>
+<body>
+  <div class="gt-login-bg" aria-hidden="true">
+    <div class="gt-login-grid"></div>
+    <div class="gt-orb gt-orb-1"></div>
+    <div class="gt-orb gt-orb-2"></div>
+    <div class="gt-orb gt-orb-3"></div>
+  </div>
 
-          {% if messages %}
-            {% for message in messages %}
-              <div class="alert alert-danger small rounded-3 py-2">{{ message }}</div>
-            {% endfor %}
-          {% endif %}
-
-          <form method="post" novalidate>
-            {% csrf_token %}
-            <div class="mb-3">
-              <label for="{{ form.username.id_for_label }}" class="form-label small fw-bold">Admin Username</label>
-              {{ form.username }}
-            </div>
-            <div class="mb-4">
-              <label for="{{ form.password.id_for_label }}" class="form-label small fw-bold">Password</label>
-              {{ form.password }}
-            </div>
-            <button type="submit" class="btn btn-danger w-100 btn-lg fw-bold">
-              Sign In to Admin Panel <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-          </form>
-
-          <div class="text-center mt-4 pt-3 border-top">
-            <a href="{% url 'home' %}" class="small text-muted text-decoration-none">
-              <i class="bi bi-arrow-left me-1"></i> Return to Public Website
-            </a>
+  <main class="gt-login-shell">
+    <section class="gt-login-brand">
+      <div>
+        <span class="gt-brand-pill">
+          <i class="bi bi-shield-lock-fill"></i> Est. 2003 &bull; Kozhikode
+        </span>
+        <div class="d-flex align-items-center gap-3 mt-4">
+          <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" style="height: 58px; width: auto; border-radius: 12px; background: rgba(255,255,255,0.08); padding: 4px;">
+          <div>
+            <div class="small text-uppercase fw-bold" style="color: #E6A23C; letter-spacing: 0.1em;">Kung-Fu &bull; Karate</div>
+            <div class="fw-bold text-white">{{ site_settings.academy_name }}</div>
           </div>
         </div>
+        <h2 class="gt-brand-title">Academy Command Portal</h2>
+        <p class="gt-brand-sub">
+          Manage courses, instructors, timetables, gallery, achievements, and student admissions from one unified workspace.
+        </p>
       </div>
-    </div>
-  </div>
+
+      <div class="gt-brand-features">
+        <div class="gt-brand-feat">
+          <i class="bi bi-crop"></i>
+          <span>Built-in card-size image cropper for all sections</span>
+        </div>
+        <div class="gt-brand-feat">
+          <i class="bi bi-people-fill"></i>
+          <span>Live updates for instructors, batches &amp; branches</span>
+        </div>
+        <div class="gt-brand-feat">
+          <i class="bi bi-person-lines-fill"></i>
+          <span>Instant access to admission applications &amp; enquiries</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="gt-login-form-pane">
+      <div class="d-md-none text-center mb-3">
+        <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" height="48" class="mb-2 rounded-2">
+        <div class="fw-bold">{{ site_settings.academy_name }}</div>
+      </div>
+
+      <h1 class="gt-form-heading">Admin Sign In</h1>
+      <p class="gt-form-caption">Enter your administrator credentials to continue.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-danger small rounded-3 py-2 border-0" style="background: rgba(229, 30, 42, 0.22); color: #FECACA;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="gt-field-label">Admin Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-4">
+          <label for="{{ form.password.id_for_label }}" class="gt-field-label">Password</label>
+          <div class="gt-pw-wrap">
+            {{ form.password }}
+            <button type="button" class="gt-pw-toggle" id="gtTogglePw" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="gt-submit-btn">
+          Sign In to Admin Panel <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top border-white border-opacity-10 text-center text-md-start">
+        <a href="{% url 'home' %}" class="gt-back-link">
+          <i class="bi bi-arrow-left"></i> Return to Public Website
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('gtTogglePw');
+      const pwInput = document.getElementById('{{ form.password.id_for_label }}');
+      if (!toggleBtn || !pwInput) return;
+      toggleBtn.addEventListener('click', function () {
+        const isHidden = pwInput.type === 'password';
+        pwInput.type = isHidden ? 'text' : 'password';
+        toggleBtn.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+    })();
+  </script>
 </body>
 </html>

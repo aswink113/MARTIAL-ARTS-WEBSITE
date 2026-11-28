@@ -10,18 +10,81 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+    .modal-dialog-scrollable .modal-content > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .modal-dialog-scrollable .modal-body {
+      overflow-y: auto;
+      max-height: calc(100vh - 170px);
+    }
+
+    .gt-upload-card {
+      border: 1.5px dashed rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 0.85rem;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .gt-upload-card:hover {
+      border-color: #E51E2A;
+      background: rgba(229, 30, 42, 0.08);
+    }
+
+    .gt-upload-preview-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(7, 9, 15, 0.72);
+      margin: 0 auto 0.75rem;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .gt-upload-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gt-upload-empty {
+      padding: 1.35rem 1rem;
+      text-align: center;
+      color: rgba(226, 232, 240, 0.72);
+      cursor: pointer;
+    }
+
+    .portal-main img.gt-viewable-img {
+      cursor: zoom-in;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .portal-main img.gt-viewable-img:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    }
+  </style>
 </head>
 <body>
   <div class="portal-wrapper">
     <!-- Desktop Sidebar -->
     <aside class="portal-sidebar d-none d-lg-flex">
       <div class="portal-brand d-flex align-items-center gap-2">
-        {% if site_settings.logo %}
-          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.academy_name }}" height="36" class="rounded-2">
-        {% else %}
-          <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-danger text-white fw-bold" style="width: 36px; height: 36px;">GT</span>
-        {% endif %}
+        <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" height="36" class="rounded-2">
         <div>
           <div class="fw-bold lh-1">{{ site_settings.academy_name }}</div>
           <small class="text-white-50" style="font-size: 0.7rem;">Academy Admin Panel</small>
@@ -38,11 +101,17 @@
         </a>
 
         <div class="portal-nav-label">Admissions &amp; Inbox</div>
-        <a href="{% url 'academy_panel:applications' %}" class="portal-nav-link {% if active_nav == 'applications' %}active{% endif %}">
-          <i class="bi bi-person-lines-fill"></i> Admission Applications
+        <a href="{% url 'academy_panel:applications' %}" class="portal-nav-link justify-content-between {% if active_nav == 'applications' %}active{% endif %}">
+          <span><i class="bi bi-person-lines-fill"></i> Admission Applications</span>
+          {% if new_applications_count %}
+            <span class="badge rounded-pill bg-danger ms-2">{{ new_applications_count }}</span>
+          {% endif %}
         </a>
-        <a href="{% url 'academy_panel:enquiries' %}" class="portal-nav-link {% if active_nav == 'enquiries' %}active{% endif %}">
-          <i class="bi bi-envelope-paper"></i> General Enquiries
+        <a href="{% url 'academy_panel:enquiries' %}" class="portal-nav-link justify-content-between {% if active_nav == 'enquiries' %}active{% endif %}">
+          <span><i class="bi bi-envelope-paper"></i> General Enquiries</span>
+          {% if new_enquiries_count %}
+            <span class="badge rounded-pill bg-warning text-dark ms-2">{{ new_enquiries_count }}</span>
+          {% endif %}
         </a>
 
         <div class="portal-nav-label">Classes &amp; Team</div>
@@ -95,8 +164,14 @@
       <div class="offcanvas-body p-0">
         <a href="{% url 'academy_panel:overview' %}" class="portal-nav-link">Dashboard</a>
         <a href="{% url 'academy_panel:content_hub' %}" class="portal-nav-link">All Editing Sections</a>
-        <a href="{% url 'academy_panel:applications' %}" class="portal-nav-link">Admission Applications</a>
-        <a href="{% url 'academy_panel:enquiries' %}" class="portal-nav-link">General Enquiries</a>
+        <a href="{% url 'academy_panel:applications' %}" class="portal-nav-link justify-content-between">
+          <span>Admission Applications</span>
+          {% if new_applications_count %}<span class="badge rounded-pill bg-danger">{{ new_applications_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'academy_panel:enquiries' %}" class="portal-nav-link justify-content-between">
+          <span>General Enquiries</span>
+          {% if new_enquiries_count %}<span class="badge rounded-pill bg-warning text-dark">{{ new_enquiries_count }}</span>{% endif %}
+        </a>
         <a href="{% url 'academy_panel:manage_courses' %}" class="portal-nav-link">Courses &amp; Training</a>
         <a href="{% url 'academy_panel:manage_timetable' %}" class="portal-nav-link">Class Timetable</a>
         <a href="{% url 'academy_panel:manage_instructors' %}" class="portal-nav-link">Instructors</a>
@@ -146,6 +221,349 @@
     </div>
   </div>
 
+  <!-- Full-Size Picture Viewer Modal -->
+  <div class="modal fade" id="gtPictureViewerModal" tabindex="-1" aria-hidden="true" style="z-index: 1080;">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden bg-dark text-white">
+        <div class="modal-header border-secondary border-opacity-25">
+          <div>
+            <h5 class="modal-title mb-0" id="gtViewerTitle">Picture Preview</h5>
+            <small class="text-white-50" id="gtViewerDims"></small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a href="#" target="_blank" rel="noopener" id="gtViewerOpenTab" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Tab
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body p-3 d-flex align-items-center justify-content-center" style="background: #0B0E17; min-height: 320px;">
+          <img id="gtViewerImage" src="" alt="Full Preview" style="max-width: 100%; max-height: 76vh; object-fit: contain; border-radius: 10px;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card-Size Image Cropper Modal -->
+  <div class="modal fade" id="gtImageCropperModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" style="z-index: 1070;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-dark text-white">
+          <div>
+            <h5 class="modal-title mb-0"><i class="bi bi-crop me-2 text-danger"></i>Crop Picture to Card Size</h5>
+            <small class="text-white-50" id="gtCropperLabel">Recommended Card Ratio</small>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body bg-light">
+          <div class="d-flex flex-wrap gap-2 mb-3 align-items-center justify-content-between">
+            <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Card Aspect Ratio Presets">
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="auto">Auto Card</button>
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="1.7778">16:9 Banner</button>
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="1.6">16:10 Course</button>
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="1.3333">4:3 Gallery</button>
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="0.8">4:5 Portrait</button>
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="1">1:1 Logo</button>
+              <button type="button" class="btn btn-outline-dark gt-ratio-btn" data-ratio="NaN">Free</button>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Transform">
+              <button type="button" class="btn btn-outline-secondary" id="gtCropZoomIn" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
+              <button type="button" class="btn btn-outline-secondary" id="gtCropZoomOut" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
+              <button type="button" class="btn btn-outline-secondary" id="gtCropRotateLeft" title="Rotate Left"><i class="bi bi-arrow-counterclockwise"></i></button>
+              <button type="button" class="btn btn-outline-secondary" id="gtCropRotateRight" title="Rotate Right"><i class="bi bi-arrow-clockwise"></i></button>
+              <button type="button" class="btn btn-outline-secondary" id="gtCropReset" title="Reset"><i class="bi bi-arrow-repeat"></i></button>
+            </div>
+          </div>
+
+          <div class="bg-dark rounded-3 overflow-hidden d-flex align-items-center justify-content-center" style="max-height: 430px; min-height: 280px;">
+            <img id="gtCropperImage" src="" alt="Crop Preview" style="max-width: 100%; display: block;">
+          </div>
+        </div>
+        <div class="modal-footer bg-white justify-content-between">
+          <small class="text-muted">Drag or resize the frame to fit the card cleanly.</small>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger fw-semibold px-4" id="gtCropApplyBtn">
+              <i class="bi bi-check2-circle me-1"></i>Apply Crop &amp; Use Image
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+  <script>
+    (function () {
+      const modalEl = document.getElementById('gtImageCropperModal');
+      const cropImg = document.getElementById('gtCropperImage');
+      const cropLabel = document.getElementById('gtCropperLabel');
+      const applyBtn = document.getElementById('gtCropApplyBtn');
+      if (!modalEl || !cropImg || typeof bootstrap === 'undefined') return;
+
+      const bsModal = new bootstrap.Modal(modalEl);
+      let cropper = null;
+      let activeInput = null;
+      let activeOriginalFile = null;
+      let defaultRatio = NaN;
+
+      function setActiveRatioBtn(ratioStr) {
+        modalEl.querySelectorAll('.gt-ratio-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.ratio === ratioStr);
+        });
+      }
+
+      function ensureUploadCard(input) {
+        if (input._gtUploadCard) return input._gtUploadCard;
+
+        const fieldWrap = input.parentElement;
+        const existingLink = fieldWrap.querySelector('a[href*="/media/"], a[href]');
+        const clearCheckbox = fieldWrap.querySelector('input[type="checkbox"][name$="-clear"]');
+        const existingUrl = existingLink ? existingLink.getAttribute('href') : '';
+
+        // Hide Django's raw ClearableFileInput text nodes & controls cleanly
+        Array.from(fieldWrap.childNodes).forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+            node.textContent = '';
+          }
+        });
+        fieldWrap.querySelectorAll('a, br, label[for$="-clear_id"]').forEach((el) => {
+          if (!el.classList.contains('form-label')) el.style.display = 'none';
+        });
+        if (clearCheckbox) clearCheckbox.style.display = 'none';
+        input.classList.add('d-none');
+
+        const card = document.createElement('div');
+        card.className = 'gt-upload-card mt-1';
+        card.innerHTML =
+          '<div class="gt-upload-preview-wrap ' + (existingUrl ? '' : 'd-none') + '">' +
+            '<img class="gt-upload-preview-img" src="' + (existingUrl || '') + '" alt="Picture preview">' +
+          '</div>' +
+          '<div class="gt-upload-empty ' + (existingUrl ? 'd-none' : '') + '">' +
+            '<i class="bi bi-cloud-arrow-up fs-3 text-danger d-block mb-1"></i>' +
+            '<div class="fw-semibold small text-dark">Click to choose a picture</div>' +
+            '<small class="text-muted">' + (input.dataset.cropLabel || 'Auto-crops to card size') + '</small>' +
+          '</div>' +
+          '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">' +
+            '<span class="small text-muted gt-upload-status">' + (existingUrl ? 'Current picture loaded' : 'No file selected') + '</span>' +
+            '<div class="d-flex flex-wrap gap-2">' +
+              '<button type="button" class="btn btn-sm btn-outline-secondary ' + (existingUrl ? '' : 'd-none') + ' gt-view-btn"><i class="bi bi-eye me-1"></i>View</button>' +
+              '<button type="button" class="btn btn-sm btn-outline-dark gt-choose-btn"><i class="bi bi-image me-1"></i>' + (existingUrl ? 'Change Picture' : 'Choose Picture') + '</button>' +
+              '<button type="button" class="btn btn-sm btn-outline-primary d-none gt-recrop-btn"><i class="bi bi-crop me-1"></i>Re-crop</button>' +
+              (clearCheckbox ? '<button type="button" class="btn btn-sm btn-outline-danger gt-clear-btn"><i class="bi bi-x-lg"></i> Remove</button>' : '') +
+            '</div>' +
+          '</div>';
+
+        fieldWrap.appendChild(card);
+
+        const previewWrap = card.querySelector('.gt-upload-preview-wrap');
+        const previewImg = card.querySelector('.gt-upload-preview-img');
+        const emptyBox = card.querySelector('.gt-upload-empty');
+        const statusEl = card.querySelector('.gt-upload-status');
+        const chooseBtn = card.querySelector('.gt-choose-btn');
+        const viewBtn = card.querySelector('.gt-view-btn');
+        const recropBtn = card.querySelector('.gt-recrop-btn');
+        const clearBtn = card.querySelector('.gt-clear-btn');
+
+        const presetRatio = parseFloat(input.dataset.cropPreset);
+        if (!Number.isNaN(presetRatio) && presetRatio > 0) {
+          previewWrap.style.aspectRatio = String(presetRatio);
+          if (presetRatio <= 1) {
+            previewWrap.style.maxWidth = '240px';
+          }
+        }
+
+        chooseBtn.addEventListener('click', () => input.click());
+        emptyBox.addEventListener('click', () => input.click());
+        if (viewBtn) {
+          viewBtn.addEventListener('click', () => {
+            if (previewImg.src && window.gtOpenPictureViewer) {
+              window.gtOpenPictureViewer(previewImg.src, input.dataset.cropLabel || 'Picture Preview');
+            }
+          });
+        }
+        recropBtn.addEventListener('click', () => {
+          if (input._gtSourceFile) openCropper(input, input._gtSourceFile);
+        });
+
+        if (clearBtn && clearCheckbox) {
+          clearBtn.addEventListener('click', () => {
+            clearCheckbox.checked = true;
+            input.value = '';
+            previewWrap.classList.add('d-none');
+            emptyBox.classList.remove('d-none');
+            recropBtn.classList.add('d-none');
+            statusEl.textContent = 'Picture marked for removal on save';
+            statusEl.className = 'small text-danger gt-upload-status';
+          });
+        }
+
+        input._gtUploadCard = {
+          setCroppedPreview(dataUrl, width, height) {
+            if (clearCheckbox) clearCheckbox.checked = false;
+            previewImg.src = dataUrl;
+            if (width && height) {
+              previewWrap.style.aspectRatio = width + ' / ' + height;
+              previewWrap.style.maxWidth = width <= height ? '240px' : '380px';
+            }
+            previewWrap.classList.remove('d-none');
+            emptyBox.classList.add('d-none');
+            if (viewBtn) viewBtn.classList.remove('d-none');
+            recropBtn.classList.remove('d-none');
+            chooseBtn.innerHTML = '<i class="bi bi-image me-1"></i>Change Picture';
+            statusEl.textContent = 'Cropped to card size (' + width + ' × ' + height + ' px)';
+            statusEl.className = 'small text-success fw-semibold gt-upload-status';
+          },
+        };
+        return input._gtUploadCard;
+      }
+
+      function openCropper(input, file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) return;
+        activeInput = input;
+        activeOriginalFile = file;
+        input._gtSourceFile = file;
+
+        const presetAttr = input.dataset.cropPreset;
+        defaultRatio = presetAttr && !Number.isNaN(parseFloat(presetAttr)) ? parseFloat(presetAttr) : NaN;
+        cropLabel.textContent = input.dataset.cropLabel
+          ? 'Section Card Size: ' + input.dataset.cropLabel
+          : 'Choose Card Aspect Ratio';
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          cropImg.src = e.target.result;
+          setActiveRatioBtn('auto');
+          bsModal.show();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      modalEl.addEventListener('shown.bs.modal', function () {
+        if (cropper) {
+          cropper.destroy();
+          cropper = null;
+        }
+        if (typeof Cropper !== 'undefined') {
+          cropper = new Cropper(cropImg, {
+            aspectRatio: defaultRatio,
+            viewMode: 1,
+            autoCropArea: 0.92,
+            responsive: true,
+            background: false,
+          });
+        }
+      });
+
+      modalEl.addEventListener('hidden.bs.modal', function () {
+        if (cropper) {
+          cropper.destroy();
+          cropper = null;
+        }
+      });
+
+      modalEl.querySelectorAll('.gt-ratio-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.ratio;
+          setActiveRatioBtn(val);
+          if (!cropper) return;
+          if (val === 'auto') {
+            cropper.setAspectRatio(defaultRatio);
+          } else if (val === 'NaN') {
+            cropper.setAspectRatio(NaN);
+          } else {
+            cropper.setAspectRatio(parseFloat(val));
+          }
+        });
+      });
+
+      document.getElementById('gtCropZoomIn').addEventListener('click', () => cropper && cropper.zoom(0.1));
+      document.getElementById('gtCropZoomOut').addEventListener('click', () => cropper && cropper.zoom(-0.1));
+      document.getElementById('gtCropRotateLeft').addEventListener('click', () => cropper && cropper.rotate(-90));
+      document.getElementById('gtCropRotateRight').addEventListener('click', () => cropper && cropper.rotate(90));
+      document.getElementById('gtCropReset').addEventListener('click', () => cropper && cropper.reset());
+
+      applyBtn.addEventListener('click', function () {
+        if (!cropper || !activeInput || !activeOriginalFile) return;
+        const preserveAlpha = activeOriginalFile.type === 'image/png' || activeOriginalFile.type === 'image/webp';
+        const outType = preserveAlpha ? 'image/png' : 'image/jpeg';
+        const canvas = cropper.getCroppedCanvas({
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageSmoothingEnabled: true,
+          imageSmoothingQuality: 'high',
+        });
+        if (!canvas) return;
+
+        canvas.toBlob(
+          function (blob) {
+            if (!blob) return;
+            const ext = preserveAlpha ? '.png' : '.jpg';
+            const baseName = activeOriginalFile.name.replace(/\.[^.]+$/, '');
+            const croppedFile = new File([blob], baseName + '-cropped' + ext, {
+              type: outType,
+              lastModified: Date.now(),
+            });
+            const dt = new DataTransfer();
+            dt.items.add(croppedFile);
+            activeInput._gtSkipCropEvent = true;
+            activeInput.files = dt.files;
+
+            const card = ensureUploadCard(activeInput);
+            card.setCroppedPreview(canvas.toDataURL(outType, 0.9), canvas.width, canvas.height);
+            bsModal.hide();
+          },
+          outType,
+          0.92
+        );
+      });
+
+      const viewerEl = document.getElementById('gtPictureViewerModal');
+      const viewerImg = document.getElementById('gtViewerImage');
+      const viewerTitle = document.getElementById('gtViewerTitle');
+      const viewerDims = document.getElementById('gtViewerDims');
+      const viewerOpenTab = document.getElementById('gtViewerOpenTab');
+      const bsViewer = viewerEl && typeof bootstrap !== 'undefined' ? new bootstrap.Modal(viewerEl) : null;
+
+      window.gtOpenPictureViewer = function (src, title) {
+        if (!bsViewer || !src) return;
+        viewerTitle.textContent = title || 'Picture Preview';
+        viewerDims.textContent = 'Loading...';
+        viewerImg.onload = function () {
+          viewerDims.textContent = viewerImg.naturalWidth + ' × ' + viewerImg.naturalHeight + ' px';
+        };
+        viewerImg.src = src;
+        viewerOpenTab.href = src;
+        bsViewer.show();
+      };
+
+      document.querySelectorAll('input[type="file"]').forEach((input) => {
+        if (!input.accept) input.accept = 'image/*';
+        ensureUploadCard(input);
+        input.addEventListener('change', function () {
+          if (input._gtSkipCropEvent) {
+            input._gtSkipCropEvent = false;
+            return;
+          }
+          const file = input.files && input.files[0];
+          if (file && file.type && file.type.startsWith('image/')) {
+            openCropper(input, file);
+          }
+        });
+      });
+
+      document.querySelectorAll('.portal-main img').forEach((img) => {
+        if (img.id === 'gtCropperImage' || img.id === 'gtViewerImage') return;
+        img.classList.add('gt-viewable-img');
+        if (!img.title) img.title = 'Click to view full picture';
+        img.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.gtOpenPictureViewer(img.src, img.alt || 'Picture Preview');
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
