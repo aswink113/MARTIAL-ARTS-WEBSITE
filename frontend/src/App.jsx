@@ -99,7 +99,7 @@ function Site({ data }) {
             )}
             <span>
               {settings.academy_name || 'Greentrack Martial Arts'}
-              <small>MARTIAL ARTS ACADEMY</small>
+              <small>KUNG-FU KARATE</small>
             </span>
           </Link>
 
@@ -224,7 +224,7 @@ function Hero({ data }) {
           <div className="gt-kensei-meta gt-anim-left-3">
             <div>
               <div className="gt-hero-styles-tag">
-                KARATE &bull; KICKBOXING &bull; SELF-DEFENCE
+                KARATE &bull; KUNG-FU &bull; BOXING &bull; SELF-DEFENSE
               </div>
               <p className="gt-kensei-caption">
                 THE MARTIAL ARTS<br />ACADEMY &bull; KOZHIKODE
@@ -233,7 +233,7 @@ function Hero({ data }) {
             <div className="gt-kensei-divider" />
             <div>
               <p className="gt-kensei-caption gt-kensei-caption-bright">
-                DISCIPLINE, SELF-DEFENCE<br />FOR KIDS, TEENS &amp; ADULTS
+                DISCIPLINE &amp; SELF-DEFENSE<br />FOR KIDS, TEENS &amp; ADULTS
               </p>
             </div>
           </div>
@@ -253,20 +253,20 @@ function Hero({ data }) {
       <div className="gt-hero-proof-strip">
         <div className="wrap gt-proof-grid">
           <div className="gt-proof-item">
+            <span className="gt-proof-num">20+</span>
+            <span className="gt-proof-label">Years of Excellence (Est. 2003)</span>
+          </div>
+          <div className="gt-proof-item">
+            <span className="gt-proof-num">115+</span>
+            <span className="gt-proof-label">National &amp; International Medals</span>
+          </div>
+          <div className="gt-proof-item">
+            <span className="gt-proof-num">3</span>
+            <span className="gt-proof-label">Active Kozhikode Branches</span>
+          </div>
+          <div className="gt-proof-item">
             <span className="gt-proof-num">10+</span>
-            <span className="gt-proof-label">Years of Coaching Excellence</span>
-          </div>
-          <div className="gt-proof-item">
-            <span className="gt-proof-num">500+</span>
-            <span className="gt-proof-label">Students Trained</span>
-          </div>
-          <div className="gt-proof-item">
-            <span className="gt-proof-num">4</span>
-            <span className="gt-proof-label">Core Disciplines</span>
-          </div>
-          <div className="gt-proof-item">
-            <span className="gt-proof-num">100+</span>
-            <span className="gt-proof-label">State &amp; National Medals</span>
+            <span className="gt-proof-label">School Karate Programs</span>
           </div>
         </div>
       </div>
@@ -282,38 +282,38 @@ function ScrollDisciplineStory({ courses }) {
       {
         key: 'karate',
         big: 'KARATE',
-        tag: 'TRADITIONAL SHOTOKAN',
-        desc: 'Crisp linear strikes, deep stances, kata precision, and structured belt grading from white to black belt.',
-        elements: ['Kata & Form Mastery', 'Kumite Sparring', 'Belt Grading Pathway'],
-        meta: ['Ages 5–Adults', 'All Belt Levels', 'Evening Batches'],
+        tag: 'TRADITIONAL SHOTOKAN • WKF',
+        desc: 'Basic Punch, Block & Kick, Kihon, Kata, Kumite sparring, White-to-Black Belt grading, and Championship prep.',
+        elements: ['Kihon & Kata Training', 'Kumite & WKF Prep', 'White-to-Black Belt Grading'],
+        meta: ['Ages 5–60 Years', 'Mon–Sat • 6–9 PM', '3 Branches'],
         course: pick('karate', courses[0]),
       },
       {
         key: 'kungfu',
-        big: 'KUNG FU',
-        tag: 'FLUID POWER & AGILITY',
-        desc: 'Flowing traditional forms, dynamic footwork, flexibility, and coordinated striking rooted in classical technique.',
-        elements: ['Traditional Forms', 'Flexibility & Stances', 'Speed & Reflexes'],
-        meta: ['Ages 8–Adults', 'All Levels', 'Areekkad Dojo'],
+        big: 'KUNG-FU',
+        tag: 'FLUID POWER & TRADITIONAL FORMS',
+        desc: 'Traditional Kung-Fu stances, footwork, hand techniques, classical forms, practical self-defense, and flexibility.',
+        elements: ['Stances & Footwork', 'Traditional Patterns', 'Belt & Level Assessment'],
+        meta: ['Ages 5–60 Years', 'Mon–Sat • 6–9 PM', 'Areekkad • Thiruvannur • Marad'],
         course: pick('kung', courses[2] || courses[0]),
       },
       {
         key: 'boxing',
         big: 'BOXING',
         tag: 'FOOTWORK & CONDITIONING',
-        desc: 'Technical jab-cross combinations, defensive guard, heavy-bag power, and high-tempo athletic conditioning.',
-        elements: ['Jab-Cross Combos', 'Heavy Bag & Pad Work', 'Ring Footwork'],
-        meta: ['Ages 14–Adults', 'Beginner to Pro', 'High Conditioning'],
+        desc: 'Boxing stance, jab-cross-hook-uppercut combinations, head movement, heavy-bag & pad work, and conditioning.',
+        elements: ['Jab, Cross, Hook & Uppercut', 'Head Movement & Guard', 'Pad Work & Conditioning'],
+        meta: ['Teens & Adults', 'Separate & Mixed Batches', 'Mon–Sat • 6–9 PM'],
         course: pick('box', courses[1] || courses[0]),
       },
       {
         key: 'defence',
-        big: 'SELF-DEFENCE',
-        tag: 'REAL-WORLD CONFIDENCE',
-        desc: 'Practical situational awareness, escapes, and calm under pressure for kids, teens, and adults.',
-        elements: ['Grip & Hold Escapes', 'Situational Awareness', 'Close-Range Defence'],
-        meta: ['Teens & Adults', 'Practical Focus', 'Certified Coaches'],
-        course: pick('defence', courses[3] || courses[0]),
+        big: 'SELF-DEFENSE',
+        tag: 'REAL-WORLD PERSONAL SAFETY',
+        desc: 'Situational awareness, escapes from grabs and holds, and dedicated Women, Kids & Senior Citizen safety batches.',
+        elements: ['Escape from Grabs & Holds', "Women's & Kids Safety", 'Senior Citizen Defense'],
+        meta: ['Ages 5–60 Years', 'Lady Instructor Available', 'Trial Class Available'],
+        course: pick('defence', pick('defense', courses[3] || courses[0])),
       },
     ];
   }, [courses]);
@@ -360,12 +360,13 @@ function ScrollDisciplineStory({ courses }) {
   return (
     <section className="gt-scroll-track" ref={trackRef}>
       <div className="gt-scroll-sticky-view">
-        <div className="wrap gt-scroll-single-grid">
-          <div className="gt-scroll-list-panel">
-            <p className="eyebrow" style={{ color: '#E6A23C', marginBottom: '1rem' }}>
-              SCROLL TO EXPLORE &bull; 0{activeIdx + 1} / 0{pillars.length}
-            </p>
-            <div className="gt-scroll-list-stack">
+        <div className="wrap">
+          <h2 className="gt-scroll-section-heading">
+            Core Training Disciplines
+          </h2>
+          <div className="gt-scroll-single-grid">
+            <div className="gt-scroll-list-panel">
+              <div className="gt-scroll-list-stack">
               {pillars.map((item, idx) => {
                 const isActive = activeIdx === idx;
                 const itemSkills = (item.course?.skills && item.course.skills.length)
@@ -412,27 +413,39 @@ function ScrollDisciplineStory({ courses }) {
                     )}
                     <div className="gt-scroll-visual-overlay" />
                     <div className="gt-scroll-visual-body">
-                      <div className="gt-scroll-meta-row" style={{ marginBottom: '0.75rem' }}>
-                        <span className="gt-badge-discipline" style={{ position: 'static', display: 'inline-block' }}>
-                          {item.tag}
-                        </span>
-                        {item.meta.map((m) => (
-                          <span key={m} className="gt-scroll-meta-pill">{m}</span>
-                        ))}
-                      </div>
                       <h3>{item.course?.name || item.big}</h3>
-                      <p>{item.course?.summary || item.desc}</p>
-                      {item.course && (
-                        <Link className="btn-dojo-primary" to={`/courses/${item.course.slug}`}>
-                          <span>Explore {item.big}</span>
-                          <span className="btn-arrow">&rarr;</span>
-                        </Link>
-                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
+
+            {(() => {
+              const activeItem = pillars[activeIdx];
+              if (!activeItem) return null;
+              return (
+                <div className="gt-scroll-below-card" key={activeItem.key}>
+                  <div className="gt-scroll-meta-row">
+                    <span className="gt-badge-discipline" style={{ position: 'static', display: 'inline-block' }}>
+                      {activeItem.tag}
+                    </span>
+                    {activeItem.meta.map((m) => (
+                      <span key={m} className="gt-scroll-meta-pill">{m}</span>
+                    ))}
+                  </div>
+                  <p className="gt-scroll-below-desc">
+                    {activeItem.course?.summary || activeItem.desc}
+                  </p>
+                  {activeItem.course && (
+                    <Link className="btn-dojo-primary" to={`/courses/${activeItem.course.slug}`}>
+                      <span>Explore {activeItem.big}</span>
+                      <span className="btn-arrow">&rarr;</span>
+                    </Link>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
           </div>
         </div>
       </div>
@@ -440,75 +453,206 @@ function ScrollDisciplineStory({ courses }) {
   );
 }
 
-function DisciplineRotatingCards({ courses }) {
-  const [flipped, setFlipped] = useState({});
-  const cards = courses.slice(0, 4);
-  if (!cards.length) return null;
+const ACTIVE_BRANCHES = [
+  {
+    name: 'Areekkad Branch',
+    address: 'Main Road, Areekkad, Kozhikode',
+    inCharge: 'SEN. NIJISHA RAHMA NAZAR',
+    phone: '8547373735',
+    mapUrl: 'https://www.google.com/maps/place/GREEN+TRACK+Kung-fu+Of+Karate/@11.2130988,75.8022759,17z',
+  },
+  {
+    name: 'Thiruvannur Branch',
+    address: 'Cotton Mill Road, Thiruvannur, Kozhikode',
+    inCharge: 'SEP. PREJEESH',
+    phone: '9349810003',
+    mapUrl: 'https://www.google.com/maps/search/Cotton+Mill+Road+Thiruvannur+Kozhikode',
+  },
+  {
+    name: 'Marad Branch',
+    address: 'Main Road, Marad, Kozhikode',
+    inCharge: 'SEN. SIJESH',
+    phone: '8606513104',
+    mapUrl: '',
+  },
+];
+
+const SENIOR_INSTRUCTORS = [
+  {
+    name: 'Sensei Sijesh',
+    grade: '3rd Dan Black Belt',
+    role: 'Marad Branch In-Charge',
+    disciplines: 'Karate • Kung-Fu • Self-Defense',
+    photo: '',
+  },
+  {
+    name: 'Sensei Junaid',
+    grade: '3rd Dan Black Belt',
+    role: 'Senior Black Belt Instructor',
+    disciplines: 'Karate • Kung-Fu • Conditioning',
+    photo: '',
+  },
+  {
+    name: 'Sensei Sayeedas',
+    grade: '3rd Dan Black Belt',
+    role: 'Senior Black Belt Instructor',
+    disciplines: 'Karate • Kumite • Footwork',
+    photo: '',
+  },
+  {
+    name: 'Sensei Nijisha',
+    grade: '3rd Dan Black Belt',
+    role: "Areekkad Branch In-Charge • Lady Instructor",
+    disciplines: "Karate • Women's Self-Defense",
+    photo: '/media/instructors/female-instructor.jpg',
+  },
+  {
+    name: 'Sensei Vignesh',
+    grade: '3rd Dan Black Belt',
+    role: 'Senior Black Belt Instructor',
+    disciplines: 'Karate • Kung-Fu • Sparring',
+    photo: '',
+  },
+  {
+    name: 'Sensei Sreejesh',
+    grade: '3rd Dan Black Belt',
+    role: 'Senior Black Belt Instructor',
+    disciplines: 'Karate • Kata • Youth Batches',
+    photo: '',
+  },
+  {
+    name: 'Sensei Ajith',
+    grade: '3rd Dan Black Belt',
+    role: 'Senior Black Belt Instructor',
+    disciplines: 'Karate • Boxing • Self-Defense',
+    photo: '',
+  },
+];
+
+const BATCH_CATEGORIES = [
+  ['Kids Training', 'Separate & Mixed', 'Basic Karate & Kung-Fu, fitness, flexibility, coordination, discipline, and age-appropriate self-defense.'],
+  ["Women's Training", "Separate Women's Batches", 'Lady Instructor Available. Karate, Kung-Fu, Boxing, practical self-protection, fitness, and confidence.'],
+  ['Adult Training', 'Separate & Mixed', 'Karate, Kung-Fu, Boxing, technical & practical self-defense, conditioning, and advanced skill development.'],
+  ['Senior Citizens', 'Special Adapted Batches', 'Health, mobility, gentle exercises, basic martial arts, and self-defense tailored to physical ability.'],
+];
+
+function BranchesAndBatchesSection() {
+  const loopInstructors = [...SENIOR_INSTRUCTORS, ...SENIOR_INSTRUCTORS];
+  const angleStep = 360 / loopInstructors.length;
 
   return (
-    <section className="gt-section gt-section-light">
-      <div className="wrap">
-        <SectionHead
-          kicker="INTERACTIVE DOJO CARDS"
-          title="Hover or Tap to Flip Each Discipline"
-          link="/courses"
-          linkText="All Programmes"
-        />
-        <div className="gt-flip-grid">
-          {cards.map((course) => {
-            const isFlipped = !!flipped[course.id];
-            return (
-              <div
-                key={course.id}
-                className={`gt-flip-card ${isFlipped ? 'is-flipped' : ''}`}
-                onClick={() => setFlipped((prev) => ({ ...prev, [course.id]: !prev[course.id] }))}
-              >
-                <div className="gt-flip-inner">
-                  <div className="gt-flip-front">
-                    {course.image && <img src={course.image} alt={course.name} />}
-                    <div className="gt-flip-front-overlay" />
-                    <span className="gt-badge-discipline">{course.discipline}</span>
-                    <div className="gt-flip-front-body">
-                      <small>{course.age_group}</small>
-                      <h3>{course.name}</h3>
-                      <span className="gt-flip-hint">Hover / Tap to Flip &circlearrowright;</span>
-                    </div>
-                  </div>
-                  <div className="gt-flip-back">
-                    <span className="eyebrow" style={{ color: '#E6A23C' }}>{course.discipline}</span>
-                    <h3>{course.name}</h3>
-                    <p>{course.summary}</p>
-                    <ul className="gt-flip-skills">
-                      {(course.skills || []).slice(0, 3).map((sk) => (
-                        <li key={sk}>{sk}</li>
-                      ))}
-                    </ul>
-                    <div className="gt-flip-back-foot">
-                      <span>{course.fee ? `${course.currency}${course.fee} ${course.fee_period}` : course.level}</span>
-                      <Link
-                        to={`/courses/${course.slug}`}
-                        className="btn-dojo-primary"
-                        style={{ padding: '9px 16px', fontSize: '0.8rem' }}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <span>Details</span>
-                        <span className="btn-arrow">&rarr;</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+    <>
+      <section className="gt-section">
+        <div className="wrap">
+          <SectionHead
+            kicker="TRAINING BATCHES • AGES 5–60 YEARS"
+            title="Separate & Mixed Training Batches"
+            link="/admission"
+            linkText="Enquire for Batches"
+          />
+          <div className="card-grid card-grid-4">
+            {BATCH_CATEGORIES.map(([cat, badge, desc]) => (
+              <article className="gt-glass-info-card" key={cat}>
+                <span className="gt-batch-pill">{badge}</span>
+                <h3>{cat}</h3>
+                <p>{desc}</p>
+                <Link className="gt-card-link" to="/admission">Book Trial &rarr;</Link>
+              </article>
+            ))}
+          </div>
+
+          <div className="gt-instructor-marquee-section">
+            <div className="gt-instructor-marquee-header">
+              <div>
+                <p className="eyebrow">BLACK BELT FACULTY • 3RD DAN PANEL</p>
+                <h2 className="gt-instructor-marquee-title">Senior Instructor Roster</h2>
               </div>
-            );
-          })}
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <div className="gt-instructor-circle-stage">
+          <div className="gt-instructor-circle-ring">
+            {loopInstructors.map((inst, idx) => {
+              const initials = inst.name
+                .replace('Sensei ', '')
+                .slice(0, 2)
+                .toUpperCase();
+              const angle = idx * angleStep;
+              return (
+                <article
+                  className="gt-instructor-3d-card"
+                  key={`${inst.name}-${idx}`}
+                  style={{ '--card-angle': `${angle}deg` }}
+                >
+                  <div className="gt-instructor-photo-wrap">
+                    {inst.photo ? (
+                      <img src={inst.photo} alt={inst.name} className="gt-instructor-photo" />
+                    ) : (
+                      <div className="gt-instructor-photo-placeholder">
+                        <span className="gt-instructor-initials">{initials}</span>
+                        <small>Instructor Photo</small>
+                      </div>
+                    )}
+                  </div>
+                  <div className="gt-instructor-card-body">
+                    <span className="gt-batch-pill">{inst.grade}</span>
+                    <h3>{inst.name}</h3>
+                    <p className="gt-instructor-role">{inst.role}</p>
+                    <p className="gt-instructor-disciplines">{inst.disciplines}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="gt-instructor-circle-shadow" />
+        </div>
+      </section>
+
+      <section className="gt-section gt-section-light">
+        <div className="wrap">
+          <SectionHead
+            kicker="MON–SAT • 6:00 PM – 9:00 PM"
+            title="3 Active Kozhikode Branches"
+            link="/contact"
+            linkText="Head Office: 9947543732"
+          />
+          <div className="card-grid">
+            {ACTIVE_BRANCHES.map((b) => (
+              <article className="gt-glass-info-card" key={b.name}>
+                <span className="gt-batch-pill">Active Branch</span>
+                <h3>{b.name}</h3>
+                <p style={{ marginBottom: '0.45rem' }}><strong>Address:</strong> {b.address}</p>
+                <p style={{ marginBottom: '0.45rem' }}><strong>In-Charge:</strong> {b.inCharge}</p>
+                <p style={{ marginBottom: '1rem' }}><strong>Timings:</strong> Mon–Sat, 6:00 PM – 9:00 PM</p>
+                <div className="gt-branch-actions">
+                  <a href={`tel:+91${b.phone}`} className="btn-dojo-primary" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
+                    <span>Call {b.phone}</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/91${b.phone}?text=Hello%20Green%20Track%20${encodeURIComponent(b.name)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="gt-branch-wa-btn"
+                  >
+                    WhatsApp
+                  </a>
+                  {b.mapUrl && (
+                    <a href={b.mapUrl} target="_blank" rel="noreferrer" className="gt-branch-map-link">
+                      Map &rarr;
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
 function Home({ data }) {
-  const featured = data.courses.filter((c) => c.featured).slice(0, 3);
-  const courses = featured.length ? featured : data.courses.slice(0, 3);
   const headCoach = data.instructors?.[0];
   const topAchievements = (data.achievements || []).slice(0, 3);
 
@@ -516,41 +660,117 @@ function Home({ data }) {
     <>
       <Hero data={data} />
 
-      <section className="gt-section">
+      <ScrollDisciplineStory courses={data.courses || []} />
+
+      <section className="gt-founder-section">
         <div className="wrap">
-          <SectionHead kicker="TRAINING PROGRAMMES" title="Core Training Disciplines" link="/courses" linkText="View All Courses" />
-          <div className="card-grid">
-            {courses.map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
+          <div className="gt-founder-split">
+            <div className="gt-founder-photo-frame">
+              <div className="gt-founder-photo-placeholder">
+                <span className="gt-founder-monogram">KN</span>
+                <strong>Kyoshi Nazar Master</strong>
+                <small>Founder Portrait Space</small>
+              </div>
+              <div className="gt-founder-photo-caption">
+                <span>Est. 2003 &bull; Kozhikode</span>
+                <strong>8th Dan Black Belt</strong>
+              </div>
+            </div>
+
+            <div className="gt-founder-content">
+              <p className="eyebrow" style={{ color: '#99620C' }}>FOUNDER&apos;S LEGACY &bull; MEMORIAL TRIBUTE</p>
+              <h2 className="gt-founder-title">
+                Kyoshi Nazar Master <small>(Late)</small>
+              </h2>
+              <p className="gt-founder-subtitle">
+                Visionary Founder of Green Track Martial Arts Academy &bull; Chief Kung-Fu Master of Kerala
+              </p>
+
+              <div className="gt-founder-pills">
+                <span>8th Dan Black Belt (Karate)</span>
+                <span>40+ Years Experience</span>
+                <span>AIMMA Core Member</span>
+                <span>Ayurveda &amp; Marma Specialist</span>
+              </div>
+
+              <div className="gt-founder-highlights">
+                <div className="gt-founder-highlight-item">
+                  <strong>Academy Foundation (Est. 2003)</strong>
+                  <p>Established Green Track in Kozhikode to cultivate discipline, character, and physical mastery across generations.</p>
+                </div>
+                <div className="gt-founder-highlight-item">
+                  <strong>Combat &amp; Healing Mastery</strong>
+                  <p>Combined traditional Karate and Kung-Fu excellence with authentic Ayurveda and Marma holistic care.</p>
+                </div>
+                <div className="gt-founder-highlight-item">
+                  <strong>Lifelong Community Service</strong>
+                  <p>Remembered for distributing books and umbrellas to students, supporting local football tournaments, and aiding underprivileged families.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <ScrollDisciplineStory courses={data.courses || []} />
-
-      <DisciplineRotatingCards courses={data.courses || []} />
-
       {headCoach && (
-        <section className="statement">
-          <div className="wrap gt-coach-spotlight">
-            {headCoach.photo && (
-              <div className="gt-coach-spotlight-img">
-                <img src={headCoach.photo} alt={headCoach.name} />
+        <section className="statement gt-chief-section">
+          <div className="wrap">
+            <div className="gt-chief-split">
+              <div className="gt-chief-content">
+                <p className="eyebrow" style={{ color: '#E6A23C' }}>DIRECTOR &amp; CHIEF INSTRUCTOR</p>
+                <h2 className="gt-chief-title">{headCoach.name}</h2>
+                <p className="gt-chief-subtitle">
+                  Son of Founder Kyoshi Nazar Master &bull; Torchbearer of Green Track
+                </p>
+
+                <div className="gt-legacy-pills">
+                  <span>{headCoach.rank || 'Karate 3rd Dan Black Belt'}</span>
+                  <span>Kung-Fu Since 2007</span>
+                  <span>20+ Years Experience</span>
+                  <span>3 Active Kozhikode Branches</span>
+                </div>
+
+                <div className="gt-chief-highlights">
+                  <div className="gt-chief-highlight-item">
+                    <strong>Unified Multi-Branch Leadership</strong>
+                    <p>Directs training quality and instructor standards across Areekkad, Thiruvannur, and Marad dojos.</p>
+                  </div>
+                  <div className="gt-chief-highlight-item">
+                    <strong>Complete 4-Discipline Curriculum</strong>
+                    <p>Guides students aged 5–60 across Traditional Shotokan Karate, Kung-Fu, Boxing, and real-world Self-Defense.</p>
+                  </div>
+                  <div className="gt-chief-highlight-item">
+                    <strong>Championship &amp; Belt Progression</strong>
+                    <p>Leads structured White-to-Black Belt gradings, WKF Kumite preparation, and holistic student mentorship.</p>
+                  </div>
+                </div>
+
+                <div className="gt-chief-actions">
+                  <Link className="btn-dojo-primary" to="/admission">
+                    <span>Book a Trial Class</span>
+                    <span className="btn-arrow">&rarr;</span>
+                  </Link>
+                  <Link className="text-link" to="/about">
+                    Meet Senior Instructor Team <span>&rarr;</span>
+                  </Link>
+                </div>
               </div>
-            )}
-            <div className="statement-inner">
-              <p className="eyebrow" style={{ color: '#E6A23C' }}>MEET OUR HEAD COACH</p>
-              <h2>{headCoach.name}</h2>
-              <p style={{ color: '#E6A23C', fontWeight: 600, margin: '0.5rem 0 1rem' }}>
-                {headCoach.role} &bull; {headCoach.rank} &bull; {headCoach.experience}
-              </p>
-              <p>{headCoach.biography}</p>
-              <Link className="text-link" to="/about">Meet Full Instructor Team <span>&rarr;</span></Link>
+
+              <div className="gt-chief-photo-frame">
+                {headCoach.photo && (
+                  <img src={headCoach.photo} alt={headCoach.name} className="gt-chief-photo" />
+                )}
+                <div className="gt-chief-photo-badge">
+                  <span>Chief Instructor</span>
+                  <strong>{headCoach.rank || '3rd Dan Black Belt'}</strong>
+                </div>
+              </div>
             </div>
           </div>
         </section>
       )}
+
+      <BranchesAndBatchesSection />
 
       {topAchievements.length > 0 && (
         <section className="gt-section">
@@ -660,7 +880,7 @@ function CourseCard({ course }) {
         <h3>{course.name}</h3>
         <p>{course.summary}</p>
         <div className="course-foot">
-          <span>{course.fee ? `${course.currency}${course.fee} ${course.fee_period}` : course.level}</span>
+          <span>Fee details on WhatsApp enquiry</span>
           <Link to={`/courses/${course.slug}`} aria-label={`Explore ${course.name}`}>
             Explore <b>&rarr;</b>
           </Link>
@@ -712,8 +932,8 @@ function CourseDetail({ data }) {
             <p className="eyebrow">PROGRAMME DETAILS</p>
             <p><b>Age group</b><span>{c.age_group}</span></p>
             <p><b>Level</b><span>{c.level}</span></p>
-            <p><b>Schedule</b><span>{c.frequency} &middot; {c.duration}</span></p>
-            {c.fee && <p><b>Tuition</b><span>{c.currency}{c.fee} {c.fee_period}</span></p>}
+            <p><b>Schedule</b><span>Mon–Sat &middot; 6:00 PM – 9:00 PM</span></p>
+            <p><b>Fees</b><span>Shared via WhatsApp on enquiry</span></p>
             <Link className="btn-dojo-primary" style={{ width: '100%', marginTop: '12px' }} to={`/admission?course=${c.id}`}>
               <span>Book a trial</span>
               <span className="btn-arrow">&rarr;</span>
