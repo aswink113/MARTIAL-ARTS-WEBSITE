@@ -20,6 +20,7 @@ urlpatterns = [
     path('content/timetable/', views.manage_timetable_view, name='manage_timetable'),
     path('content/gallery/', views.manage_gallery_view, name='manage_gallery'),
     path('content/achievements/', views.manage_achievements_view, name='manage_achievements'),
+    path('content/events/', views.manage_events_view, name='manage_events'),
     path('content/academy-info/', views.manage_academy_info_view, name='manage_info'),
     path('content/appearance/', views.manage_appearance_view, name='manage_appearance'),
 

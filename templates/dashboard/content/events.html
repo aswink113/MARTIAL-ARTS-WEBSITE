@@ -1,0 +1,141 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Upcoming Events — {{ site_settings.academy_name }}{% endblock %}
+{% block page_heading %}Upcoming Events{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-0">Upcoming Events ({{ events|length }})</h2>
+      <small class="text-muted">Manage tournaments, belt gradings, workshops, and camps. Photo, date, and details are all optional.</small>
+    </div>
+    {% if editing %}
+      <a href="{% url 'academy_panel:manage_events' %}" class="btn btn-danger fw-bold">
+        <i class="bi bi-plus-lg me-1"></i>Add Event
+      </a>
+    {% else %}
+      <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#eventFormModal">
+        <i class="bi bi-plus-lg me-1"></i>Add Event
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="row g-3">
+    {% for ev in events %}
+      <div class="col-md-6 col-xl-4">
+        <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column">
+          {% if ev.image %}
+            <img src="{{ ev.image.url }}" alt="{{ ev.title }}" class="w-100 object-fit-cover" style="height: 175px;">
+          {% endif %}
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              {% if ev.category %}
+                <span class="badge bg-warning text-dark">{{ ev.category }}</span>
+              {% else %}
+                <span></span>
+              {% endif %}
+              <span class="badge {% if ev.is_published %}bg-success-subtle text-success{% else %}bg-secondary{% endif %}">
+                {% if ev.is_published %}Published{% else %}Hidden{% endif %}
+              </span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">{{ ev.title }}</h3>
+            {% if ev.event_date or ev.event_time %}
+              <div class="small text-muted mb-1">
+                <i class="bi bi-calendar3 me-1"></i>
+                {% if ev.event_date %}{{ ev.event_date|date:"d M Y" }}{% endif %}
+                {% if ev.event_date and ev.event_time %} &bull; {% endif %}
+                {% if ev.event_time %}{{ ev.event_time }}{% endif %}
+              </div>
+            {% endif %}
+            {% if ev.location %}
+              <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ ev.location }}</div>
+            {% endif %}
+            {% if ev.description %}
+              <p class="small text-muted mb-3 flex-grow-1">{{ ev.description|truncatechars:120 }}</p>
+            {% else %}
+              <div class="flex-grow-1"></div>
+            {% endif %}
+            <div class="d-flex justify-content-between gap-1 pt-2 border-top">
+              <div class="d-flex gap-1">
+                <a href="?edit={{ ev.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="toggle_id" value="{{ ev.pk }}">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    {% if ev.is_published %}Hide{% else %}Publish{% endif %}
+                  </button>
+                </form>
+              </div>
+              <form method="post" onsubmit="return confirm('Delete this event?');">
+                {% csrf_token %}
+                <input type="hidden" name="delete_id" value="{{ ev.pk }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="text-center text-muted py-5">No upcoming events added yet. Click <strong>Add Event</strong> to create one.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Add / Edit Event Modal -->
+<div class="modal fade" id="eventFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">{% if editing %}Edit Event: {{ editing.title }}{% else %}Add Upcoming Event{% endif %}</h5>
+        {% if editing %}
+          <a href="{% url 'academy_panel:manage_events' %}" class="btn-close" aria-label="Close"></a>
+        {% else %}
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        {% endif %}
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        <div class="modal-body">
+          {% csrf_token %}
+          {% if editing %}<input type="hidden" name="event_id" value="{{ editing.pk }}">{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'title' or field.name == 'description' or field.name == 'image' %}col-12{% else %}col-md-6{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  <div class="form-check mt-2">
+                    {{ field }}
+                    <label class="form-check-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  </div>
+                {% else %}
+                  <label class="form-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          {% if editing %}
+            <a href="{% url 'academy_panel:manage_events' %}" class="btn btn-outline-secondary">Cancel</a>
+          {% else %}
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          {% endif %}
+          <button type="submit" class="btn btn-danger fw-bold px-4">{% if editing %}Update Event{% else %}Save Event{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if editing or form.errors %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('eventFormModal');
+    if (el && typeof bootstrap !== 'undefined') new bootstrap.Modal(el).show();
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,5 +1,5 @@
 from django import forms
-from core.models import SiteSettings, Banner
+from core.models import SiteSettings, Banner, UpcomingEvent
 from courses.models import Course, Instructor, AgeCategory
 from timetable.models import ClassSession
 from admissions.models import AdmissionApplication, ApplicationNote
@@ -234,4 +234,26 @@ class ApplicationNoteForm(forms.ModelForm):
         widgets = {
             'note': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Record call outcome, trial details or internal follow-up notes...'}),
             'follow_up_at': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        }
+
+
+class UpcomingEventForm(forms.ModelForm):
+    class Meta:
+        model = UpcomingEvent
+        fields = [
+            'title', 'category', 'event_date', 'event_time', 'location',
+            'description', 'image', 'cta_label', 'cta_url', 'sort_order', 'is_published',
+        ]
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Kozhikode District Karate Championship'}),
+            'category': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional: Tournament, Belt Grading, Workshop'}),
+            'event_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'event_time': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional: e.g. 9:00 AM – 4:00 PM'}),
+            'location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional: e.g. Areekkad Dojo, Kozhikode'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Optional event details...'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1.6', 'data-crop-label': 'Event Card (16:10)'}),
+            'cta_label': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional: Enquire / Register'}),
+            'cta_url': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional: /admission'}),
+            'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }

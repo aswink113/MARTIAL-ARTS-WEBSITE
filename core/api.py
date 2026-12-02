@@ -5,7 +5,7 @@ from admissions.forms import AdmissionApplicationForm
 from core.forms import GeneralEnquiryForm
 
 from achievements.models import Achievement
-from core.models import SiteSettings, Banner
+from core.models import SiteSettings, Banner, UpcomingEvent
 from courses.models import Course, Instructor
 from gallery.models import GalleryItem, GalleryCategory
 from timetable.models import ClassSession
@@ -59,6 +59,7 @@ def public_data(request):
                      "summary": c.summary, "description": c.description,
                      "skills": c.skills_covered.splitlines(), "age_group": c.age_group,
                      "level": c.level, "frequency": c.class_frequency, "duration": c.duration,
+                     "prerequisites": c.prerequisites,
                      "fee": str(c.fee) if settings_obj and settings_obj.show_fees_publicly else "",
                      "currency": c.currency, "fee_period": c.fee_period, "image": _image_url(c.image),
                      "featured": c.is_featured, "instructor": c.instructor.name if c.instructor else ""}
@@ -83,6 +84,12 @@ def public_data(request):
                           "date": a.date.isoformat(), "description": a.description,
                           "image": _image_url(a.certificate_image)}
                          for a in Achievement.objects.filter(is_published=True)],
+        "events": [{"id": ev.pk, "title": ev.title, "category": ev.category,
+                    "date": ev.event_date.isoformat() if ev.event_date else "",
+                    "time": ev.event_time, "location": ev.location,
+                    "description": ev.description, "image": _image_url(ev.image),
+                    "cta_label": ev.cta_label, "cta_url": ev.cta_url}
+                   for ev in UpcomingEvent.objects.filter(is_published=True)],
     }
     return JsonResponse(data)
 

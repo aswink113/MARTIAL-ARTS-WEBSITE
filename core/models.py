@@ -154,3 +154,28 @@ class GeneralEnquiry(models.Model):
 
     def __str__(self):
         return f'{self.name} — {self.subject}'
+
+
+class UpcomingEvent(models.Model):
+    """Upcoming academy events, gradings, workshops, and championships."""
+
+    title = models.CharField(max_length=160)
+    category = models.CharField(max_length=60, blank=True, default='Academy Event')
+    event_date = models.DateField(null=True, blank=True)
+    event_time = models.CharField(max_length=80, blank=True)
+    location = models.CharField(max_length=160, blank=True)
+    description = models.TextField(blank=True)
+    image = models.ImageField(upload_to='events/', blank=True, null=True)
+    cta_label = models.CharField(max_length=60, blank=True, default='Enquire / Register')
+    cta_url = models.CharField(max_length=240, blank=True, default='/admission')
+    is_published = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sort_order', 'event_date', '-created_at']
+        verbose_name = 'Upcoming Event'
+        verbose_name_plural = 'Upcoming Events'
+
+    def __str__(self):
+        return self.title

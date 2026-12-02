@@ -19,8 +19,9 @@ from .forms import (
     BannerForm,
     ApplicationStatusForm,
     ApplicationNoteForm,
+    UpcomingEventForm,
 )
-from core.models import SiteSettings, Banner, GeneralEnquiry
+from core.models import SiteSettings, Banner, GeneralEnquiry, UpcomingEvent
 from courses.models import Course, Instructor, AgeCategory
 from timetable.models import ClassSession
 from admissions.models import AdmissionApplication
@@ -410,6 +411,44 @@ def manage_achievements_view(request):
         'form': form,
         'editing': instance,
         'active_nav': 'achievements',
+    })
+
+
+@admin_panel_required
+def manage_events_view(request):
+    """Add, edit, publish/unpublish, or delete upcoming academy events."""
+    edit_id = request.GET.get('edit')
+    instance = get_object_or_404(UpcomingEvent, pk=edit_id) if edit_id and edit_id.isdigit() else None
+
+    if request.method == 'POST':
+        if request.POST.get('toggle_id'):
+            ev = get_object_or_404(UpcomingEvent, pk=request.POST.get('toggle_id'))
+            ev.is_published = not ev.is_published
+            ev.save()
+            messages.success(request, f'Event "{ev.title}" status updated.')
+            return redirect('academy_panel:manage_events')
+
+        if request.POST.get('delete_id'):
+            ev = get_object_or_404(UpcomingEvent, pk=request.POST.get('delete_id'))
+            ev.delete()
+            messages.success(request, 'Upcoming event deleted.')
+            return redirect('academy_panel:manage_events')
+
+        post_id = request.POST.get('event_id')
+        target = get_object_or_404(UpcomingEvent, pk=post_id) if post_id else None
+        form = UpcomingEventForm(request.POST, request.FILES, instance=target)
+        if form.is_valid():
+            saved = form.save()
+            messages.success(request, f'Event "{saved.title}" saved.')
+            return redirect('academy_panel:manage_events')
+    else:
+        form = UpcomingEventForm(instance=instance)
+
+    return render(request, 'dashboard/content/events.html', {
+        'events': UpcomingEvent.objects.all(),
+        'form': form,
+        'editing': instance,
+        'active_nav': 'events',
     })
 
 

@@ -132,6 +132,9 @@
         <a href="{% url 'academy_panel:manage_achievements' %}" class="portal-nav-link {% if active_nav == 'achievements' %}active{% endif %}">
           <i class="bi bi-trophy"></i> Achievements
         </a>
+        <a href="{% url 'academy_panel:manage_events' %}" class="portal-nav-link {% if active_nav == 'events' %}active{% endif %}">
+          <i class="bi bi-calendar-event"></i> Upcoming Events
+        </a>
         <a href="{% url 'academy_panel:manage_info' %}" class="portal-nav-link {% if active_nav == 'info' %}active{% endif %}">
           <i class="bi bi-building"></i> Academy Information
         </a>
@@ -177,6 +180,7 @@
         <a href="{% url 'academy_panel:manage_instructors' %}" class="portal-nav-link">Instructors</a>
         <a href="{% url 'academy_panel:manage_gallery' %}" class="portal-nav-link">Gallery</a>
         <a href="{% url 'academy_panel:manage_achievements' %}" class="portal-nav-link">Achievements</a>
+        <a href="{% url 'academy_panel:manage_events' %}" class="portal-nav-link">Upcoming Events</a>
         <a href="{% url 'academy_panel:manage_info' %}" class="portal-nav-link">Academy Information</a>
         <a href="{% url 'academy_panel:manage_appearance' %}" class="portal-nav-link">Banners &amp; Appearance</a>
         <a href="{% url 'academy_panel:account_settings' %}" class="portal-nav-link">Change Password</a>
