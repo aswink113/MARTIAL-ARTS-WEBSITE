@@ -53,9 +53,33 @@ function App() {
   }
   if (!data) {
     return (
-      <main className="load-state">
-        <span className="loader" />
-        <p>Loading the dojo…</p>
+      <main className="load-state gt-dojo-loader" aria-busy="true" aria-label="Loading Greentrack Martial Arts">
+        <div className="gt-dojo-loader-card">
+          <div className="gt-dojo-emblem" aria-hidden="true">
+            <span className="gt-dojo-ring gt-dojo-ring-outer" />
+            <span className="gt-dojo-ring gt-dojo-ring-inner" />
+            <svg className="gt-dojo-yinyang" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="29" stroke="rgba(230,162,60,0.45)" strokeWidth="1.5" />
+              <path
+                d="M32 3a29 29 0 0 1 0 58 14.5 14.5 0 0 1 0-29 14.5 14.5 0 0 0 0-29Z"
+                fill="#FFFFFF"
+              />
+              <path
+                d="M32 3a29 29 0 0 0 0 58 14.5 14.5 0 0 0 0-29 14.5 14.5 0 0 1 0-29Z"
+                fill="#111827"
+              />
+              <circle cx="32" cy="17.5" r="4" fill="#E51E2A" />
+              <circle cx="32" cy="46.5" r="4" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <p className="gt-dojo-loader-brand">GREENTRACK MARTIAL ARTS</p>
+          <div className="gt-belt-track" aria-hidden="true">
+            <span className="gt-belt-fill" />
+            <span className="gt-belt-stripe gt-belt-stripe-1" />
+            <span className="gt-belt-stripe gt-belt-stripe-2" />
+          </div>
+          <p className="gt-dojo-loader-text">Preparing the Dojo&hellip;</p>
+        </div>
       </main>
     );
   }
@@ -72,6 +96,39 @@ function Site({ data }) {
   useEffect(() => {
     setMenuOpen(false);
     window.scrollTo(0, 0);
+  }, [pathname]);
+
+  useEffect(() => {
+    const targets = Array.from(
+      document.querySelectorAll('main section:not(.gt-hero), .gt-footer-cta-card, .gt-footer-overlay-content')
+    );
+    if (!targets.length) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.add('gt-in-view'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('gt-in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    targets.forEach((el) => {
+      el.classList.add('gt-scroll-reveal');
+      el.classList.remove('gt-in-view');
+      observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, [pathname]);
 
   useEffect(() => {
@@ -380,85 +437,85 @@ function ScrollDisciplineStory({ courses }) {
           <div className="gt-scroll-single-grid">
             <div className="gt-scroll-list-panel">
               <div className="gt-scroll-list-stack">
-              {pillars.map((item, idx) => {
-                const isActive = activeIdx === idx;
-                const itemSkills = (item.course?.skills && item.course.skills.length)
-                  ? item.course.skills.slice(0, 3)
-                  : item.elements;
-                return (
-                  <div
-                    key={item.key}
-                    onClick={() => jumpToIndex(idx)}
-                    className={`gt-scroll-list-item ${isActive ? 'is-active' : ''}`}
-                  >
-                    <span className="gt-scroll-num">0{idx + 1}</span>
-                    <div className="gt-scroll-item-body">
-                      <h2 className="gt-scroll-list-title">{item.big}</h2>
-                      <div className="gt-scroll-expand">
-                        <div className="gt-scroll-expand-inner">
-                          <p className="gt-scroll-list-desc">{item.desc}</p>
-                          <div className="gt-scroll-elements">
-                            {itemSkills.map((el) => (
-                              <span key={el} className="gt-scroll-skill-chip">{el}</span>
-                            ))}
+                {pillars.map((item, idx) => {
+                  const isActive = activeIdx === idx;
+                  const itemSkills = (item.course?.skills && item.course.skills.length)
+                    ? item.course.skills.slice(0, 3)
+                    : item.elements;
+                  return (
+                    <div
+                      key={item.key}
+                      onClick={() => jumpToIndex(idx)}
+                      className={`gt-scroll-list-item ${isActive ? 'is-active' : ''}`}
+                    >
+                      <span className="gt-scroll-num">0{idx + 1}</span>
+                      <div className="gt-scroll-item-body">
+                        <h2 className="gt-scroll-list-title">{item.big}</h2>
+                        <div className="gt-scroll-expand">
+                          <div className="gt-scroll-expand-inner">
+                            <p className="gt-scroll-list-desc">{item.desc}</p>
+                            <div className="gt-scroll-elements">
+                              {itemSkills.map((el) => (
+                                <span key={el} className="gt-scroll-skill-chip">{el}</span>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="gt-scroll-right-panel">
-            <div className="gt-scroll-visual-stack">
-              {pillars.map((item, idx) => {
-                const isActive = activeIdx === idx;
-                return (
-                  <div
-                    key={item.key}
-                    className={`gt-scroll-visual-card ${isActive ? 'is-active' : ''}`}
-                    aria-hidden={!isActive}
-                  >
-                    {item.course?.image && (
-                      <img src={item.course.image} alt={item.big} className="gt-scroll-visual-img" />
-                    )}
-                    <div className="gt-scroll-visual-overlay" />
-                    <div className="gt-scroll-visual-body">
-                      <h3>{item.course?.name || item.big}</h3>
+            <div className="gt-scroll-right-panel">
+              <div className="gt-scroll-visual-stack">
+                {pillars.map((item, idx) => {
+                  const isActive = activeIdx === idx;
+                  return (
+                    <div
+                      key={item.key}
+                      className={`gt-scroll-visual-card ${isActive ? 'is-active' : ''}`}
+                      aria-hidden={!isActive}
+                    >
+                      {item.course?.image && (
+                        <img src={item.course.image} alt={item.big} className="gt-scroll-visual-img" />
+                      )}
+                      <div className="gt-scroll-visual-overlay" />
+                      <div className="gt-scroll-visual-body">
+                        <h3>{item.course?.name || item.big}</h3>
+                      </div>
                     </div>
+                  );
+                })}
+              </div>
+
+              {(() => {
+                const activeItem = pillars[activeIdx];
+                if (!activeItem) return null;
+                return (
+                  <div className="gt-scroll-below-card" key={activeItem.key}>
+                    <div className="gt-scroll-meta-row">
+                      <span className="gt-badge-discipline" style={{ position: 'static', display: 'inline-block' }}>
+                        {activeItem.tag}
+                      </span>
+                      {activeItem.meta.map((m) => (
+                        <span key={m} className="gt-scroll-meta-pill">{m}</span>
+                      ))}
+                    </div>
+                    <p className="gt-scroll-below-desc">
+                      {activeItem.course?.summary || activeItem.desc}
+                    </p>
+                    {activeItem.course && (
+                      <Link className="btn-dojo-primary" to={`/courses/${activeItem.course.slug}`}>
+                        <span>Explore {activeItem.big}</span>
+                        <span className="btn-arrow">&rarr;</span>
+                      </Link>
+                    )}
                   </div>
                 );
-              })}
+              })()}
             </div>
-
-            {(() => {
-              const activeItem = pillars[activeIdx];
-              if (!activeItem) return null;
-              return (
-                <div className="gt-scroll-below-card" key={activeItem.key}>
-                  <div className="gt-scroll-meta-row">
-                    <span className="gt-badge-discipline" style={{ position: 'static', display: 'inline-block' }}>
-                      {activeItem.tag}
-                    </span>
-                    {activeItem.meta.map((m) => (
-                      <span key={m} className="gt-scroll-meta-pill">{m}</span>
-                    ))}
-                  </div>
-                  <p className="gt-scroll-below-desc">
-                    {activeItem.course?.summary || activeItem.desc}
-                  </p>
-                  {activeItem.course && (
-                    <Link className="btn-dojo-primary" to={`/courses/${activeItem.course.slug}`}>
-                      <span>Explore {activeItem.big}</span>
-                      <span className="btn-arrow">&rarr;</span>
-                    </Link>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
           </div>
         </div>
       </div>
@@ -681,58 +738,62 @@ function BranchesAndBatchesSection({ instructors = [] }) {
           <div className="gt-rejoining-note">
             <strong>Rejoining Students:</strong> Discontinued students wishing to rejoin undergo a skill assessment for appropriate batch placement.
           </div>
+        </div>
 
-          <div className="gt-instructor-marquee-section">
-            <div className="gt-instructor-marquee-header">
-              <div>
-                <h2 className="gt-instructor-marquee-title">Senior Instructor Roster</h2>
+        <div className="gt-roster-dark-band">
+          <div className="wrap">
+            <div className="gt-instructor-marquee-section">
+              <div className="gt-instructor-marquee-header">
+                <div>
+                  <h2 className="gt-instructor-marquee-title">Senior Instructor Roster</h2>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="gt-instructor-circle-stage">
-          <div className="gt-instructor-circle-ring">
-            {loopInstructors.map((inst, idx) => {
-              const initials = inst.name
-                .replace('Sensei ', '')
-                .slice(0, 2)
-                .toUpperCase();
-              const angle = idx * angleStep;
-              return (
-                <article
-                  className="gt-instructor-3d-card"
-                  key={`${inst.name}-${idx}`}
-                  style={{ '--card-angle': `${angle}deg` }}
-                >
-                  <div className="gt-instructor-photo-wrap">
-                    {inst.photo ? (
-                      <img src={inst.photo} alt={inst.name} className="gt-instructor-photo" />
-                    ) : (
-                      <div className="gt-instructor-photo-placeholder">
-                        <span className="gt-instructor-initials">{initials}</span>
-                        <small>Instructor Photo</small>
-                      </div>
-                    )}
-                  </div>
-                  <div className="gt-instructor-card-body">
-                    <span className="gt-batch-pill">{inst.grade}</span>
-                    <h3 className="gt-instructor-name">
-                      <span className="gt-sensei-prefix">Sensei</span>
-                      <span className="gt-sensei-main">{inst.name.replace(/^Sensei\s+/i, '')}</span>
-                    </h3>
-                    <p className="gt-instructor-role">{inst.role}</p>
-                    <div className="gt-instructor-branch-bar">
-                      <span className="gt-branch-dot" aria-hidden="true" />
-                      <span>{inst.branch}</span>
+          <div className="gt-instructor-circle-stage">
+            <div className="gt-instructor-circle-ring">
+              {loopInstructors.map((inst, idx) => {
+                const initials = inst.name
+                  .replace(/^(Sensei|Coach)\s+/i, '')
+                  .slice(0, 2)
+                  .toUpperCase();
+                const angle = idx * angleStep;
+                return (
+                  <article
+                    className="gt-instructor-3d-card"
+                    key={`${inst.name}-${idx}`}
+                    style={{ '--card-angle': `${angle}deg` }}
+                  >
+                    <div className="gt-instructor-photo-wrap">
+                      {inst.photo ? (
+                        <img src={inst.photo} alt={inst.name} className="gt-instructor-photo" />
+                      ) : (
+                        <div className="gt-instructor-photo-placeholder">
+                          <span className="gt-instructor-initials">{initials}</span>
+                          <small>Instructor Photo</small>
+                        </div>
+                      )}
                     </div>
-                    <p className="gt-instructor-disciplines">{inst.disciplines}</p>
-                  </div>
-                </article>
-              );
-            })}
+                    <div className="gt-instructor-card-body">
+                      <span className="gt-batch-pill">{inst.grade}</span>
+                      <h3 className="gt-instructor-name">
+                        <span className="gt-sensei-prefix">Sensei</span>
+                        <span className="gt-sensei-main">{inst.name.replace(/^(Sensei|Coach)\s+/i, '')}</span>
+                      </h3>
+                      <p className="gt-instructor-role">{inst.role}</p>
+                      <div className="gt-instructor-branch-bar">
+                        <span className="gt-branch-dot" aria-hidden="true" />
+                        <span>{inst.branch}</span>
+                      </div>
+                      <p className="gt-instructor-disciplines">{inst.disciplines}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="gt-instructor-circle-shadow" />
           </div>
-          <div className="gt-instructor-circle-shadow" />
         </div>
       </section>
 
@@ -850,96 +911,82 @@ function Home({ data }) {
 
       <section
         ref={founderRef}
-        className={`gt-founder-section ${founderInView ? 'is-inview' : ''}`}
+        className={`gt-founder-section gt-founder-editorial ${founderInView ? 'is-inview' : ''}`}
       >
-        <div className="wrap">
-          <div className="gt-founder-split">
-            <div className="gt-founder-left-col">
-              <div className="gt-founder-photo-frame" aria-label="Founder Portrait Frame">
-                <div className="gt-founder-photo-clean">
-                  <img
-                    src="/static/images/founder-kyoshi-nazar.jpg?v=20261201a"
-                    alt="Kyoshi Nazar Master"
-                    className="gt-founder-photo-img"
-                  />
-                </div>
+        <div className="wrap gt-founder-stage">
+          <div className="gt-founder-hero-grid">
+            <div className="gt-founder-editorial-left">
+              <div className="gt-founder-title-wrap">
+                <div className="gt-founder-watermark" aria-hidden="true">Kyoshi Nazar</div>
+                <span className="gt-founder-index">01 &bull; FOUNDER&apos;S LEGACY &bull; IN LOVING MEMORY</span>
+                <h2 className="gt-founder-editorial-title">Kyoshi Nazar Master</h2>
               </div>
+              <p className="gt-founder-editorial-sub">
+                8th Dan Black Belt &bull; Chief Kung-Fu Master of Kerala &bull; AIMMA Core Member
+              </p>
 
-              <div className="gt-founder-tribute-medals">
-                <div className="gt-tribute-medal">
-                  <span className="gt-medal-icon-circle">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="12" cy="9" r="5" />
-                      <path d="M9.5 13.5L8 21l4-2.2L16 21l-1.5-7.5" />
-                    </svg>
-                  </span>
-                  <div>
-                    <strong>8th Dan Black Belt</strong>
-                    <span>Karate Grandmaster</span>
-                  </div>
-                </div>
-                <div className="gt-tribute-medal">
-                  <span className="gt-medal-icon-circle">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 2l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 15.4l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9L12 2z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <strong>Chief Kung-Fu Master</strong>
-                    <span>Kerala &bull; 40+ Years</span>
-                  </div>
-                </div>
-                <div className="gt-tribute-medal">
-                  <span className="gt-medal-icon-circle">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.65-7 10-7 10z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <strong>AIMMA Core &amp; Ayurveda</strong>
-                    <span>Marma &amp; Community Service</span>
-                  </div>
-                </div>
+              <p className="gt-founder-editorial-lead">
+                Visionary founder of Green Track Martial Arts Academy (Est. 2003, Kozhikode).
+                <br />
+                Dedicated over four decades to Karate, Kung-Fu, Ayurveda &amp; Marma healing,
+                <br />
+                and lifelong humanitarian service across the region.
+              </p>
+
+              <div className="gt-founder-editorial-quote">
+                <span className="gt-founder-quote-bar" aria-hidden="true" />
+                <p>&ldquo;His discipline, compassion, and spirit live on in every bow on the mat.&rdquo;</p>
               </div>
             </div>
 
-            <div className="gt-founder-content">
-              <div className="gt-founder-kicker-row">
-                <p className="eyebrow" style={{ color: '#99620C', margin: 0 }}>FOUNDER&apos;S LEGACY &bull; IN LOVING MEMORY</p>
-                <span className="gt-founder-est-pill">Memorial Tribute &bull; Est. 2003 &bull; Kozhikode</span>
+            <div className="gt-founder-editorial-right">
+              <img
+                src="/static/images/founder-kyoshi-nazar.png?v=20261203a"
+                alt="Kyoshi Nazar Master"
+                className="gt-founder-editorial-portrait"
+              />
+              <div className="gt-founder-portrait-caption">
+                <span className="gt-founder-caption-line" aria-hidden="true" />
+                <p>
+                  Mentored generations of students while supporting education, local sports &amp; families in need.
+                </p>
               </div>
-              <h2 className="gt-founder-title">
-                Kyoshi Nazar Master
-              </h2>
-              <div className="gt-founder-accent-bar" />
+            </div>
+          </div>
+        </div>
 
-              <div className="gt-founder-story-box">
-                <p>
-                  Kyoshi Nazar Master was the visionary founder and guiding pillar behind Green Track Martial Arts
-                  Academy, established in 2003. Holding an 8th Dan Black Belt in Karate, recognized as the Chief Kung-Fu
-                  Master of Kerala, and serving as a Core Member of AIMMA, he dedicated more than four decades of
-                  his life to mastering, teaching, and advancing martial arts across the region.
-                </p>
-                <p>
-                  Beyond technical mastery in Karate, Kung-Fu, and traditional disciplines, Kyoshi Nazar Master
-                  possessed deep knowledge of Ayurveda and Marma treatment—reflecting a holistic philosophy uniting
-                  physical strength, internal wellness, and human resilience. His mentorship shaped generations of
-                  disciplined students and dedicated instructors.
-                </p>
-                <p>
-                  Equally central to his life was community service and social responsibility. From distributing books and
-                  umbrellas to students, to supporting local football tournaments and extending financial aid to
-                  underprivileged families and learners, his legacy endures in every student and instructor of the Academy.
-                </p>
-                <blockquote className="gt-founder-quote">
-                  &ldquo;His discipline, compassion, and spirit live on in every bow on the mat.&rdquo;
-                  <span>&mdash; Green Track Martial Arts Academy</span>
-                </blockquote>
-                <div className="gt-founder-story-foot">
-                  <span>40+ Years of Mastery</span>
-                  <span>Ayurveda &amp; Marma Healing</span>
-                  <span>Lifelong Humanitarian Service</span>
-                </div>
+        <div className="gt-founder-blur-dock">
+          <div className="gt-founder-dock-brand">
+            <span className="gt-founder-dock-kicker">MEMORIAL TRIBUTE</span>
+            <strong>Est. 2003 &bull; Kozhikode</strong>
+          </div>
+          <div className="gt-founder-dock-blur">
+            <div className="gt-founder-blur-item">
+              <span className="gt-blur-dot" />
+              <div>
+                <strong>8th Dan Black Belt</strong>
+                <span>Karate Grandmaster &amp; AIMMA Core</span>
+              </div>
+            </div>
+            <div className="gt-founder-blur-item">
+              <span className="gt-blur-dot" />
+              <div>
+                <strong>Chief Kung-Fu Master</strong>
+                <span>Kerala &bull; 40+ Years Mastery</span>
+              </div>
+            </div>
+            <div className="gt-founder-blur-item">
+              <span className="gt-blur-dot" />
+              <div>
+                <strong>Ayurveda &amp; Marma</strong>
+                <span>Holistic Wellness &amp; Healing</span>
+              </div>
+            </div>
+            <div className="gt-founder-blur-item">
+              <span className="gt-blur-dot" />
+              <div>
+                <strong>Humanitarian Service</strong>
+                <span>Books, Umbrellas &amp; Community Aid</span>
               </div>
             </div>
           </div>
@@ -1055,10 +1102,10 @@ function Home({ data }) {
               {data.events.map((ev) => {
                 const formattedDate = ev.date
                   ? new Date(`${ev.date}T00:00:00`).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
                   : '';
                 const isExternal = ev.cta_url && ev.cta_url.startsWith('http');
                 return (
@@ -1653,121 +1700,86 @@ function Footer({ data }) {
         <div className="gt-footer-overlay-content">
           <div className="wrap gt-footer-content-layer">
             <div className="gt-footer-top-grid">
-            <div className="gt-footer-brand-col">
-              <div className="gt-footer-brand-row">
-                <img src="/static/images/greentrack-logo.png" alt={s.academy_name || 'Green Track'} className="gt-footer-logo-img" />
-                <span className="gt-footer-brand-name">{s.academy_name || 'GREEN TRACK MARTIAL ARTS ACADEMY'}</span>
+              <div className="gt-footer-brand-col">
+                <div className="gt-footer-brand-row">
+                  <img src="/static/images/greentrack-logo.png" alt={s.academy_name || 'Green Track'} className="gt-footer-logo-img" />
+                  <span className="gt-footer-brand-name">{s.academy_name || 'GREEN TRACK MARTIAL ARTS ACADEMY'}</span>
+                </div>
+                <h3 className="gt-footer-headline">Master the mind. Command the body.</h3>
+                <form onSubmit={handleTrialSubmit} className="gt-footer-pill-form">
+                  <input
+                    type="email"
+                    value={trialEmail}
+                    onChange={(e) => setTrialEmail(e.target.value)}
+                    placeholder="you@email.com"
+                    aria-label="Email for trial enquiry"
+                    className="gt-footer-pill-input"
+                  />
+                  <button type="submit" className="gt-footer-pill-btn">Book Trial</button>
+                </form>
+                <p className="gt-footer-micro">Free introductory trial &bull; {s.opening_hours || 'Mon–Sat: 6:00 PM – 9:00 PM'}</p>
               </div>
-              <h3 className="gt-footer-headline">Master the mind. Command the body.</h3>
-              <form onSubmit={handleTrialSubmit} className="gt-footer-pill-form">
-                <input
-                  type="email"
-                  value={trialEmail}
-                  onChange={(e) => setTrialEmail(e.target.value)}
-                  placeholder="you@email.com"
-                  aria-label="Email for trial enquiry"
-                  className="gt-footer-pill-input"
-                />
-                <button type="submit" className="gt-footer-pill-btn">Book Trial</button>
-              </form>
-              <p className="gt-footer-micro">Free introductory trial &bull; {s.opening_hours || 'Mon–Sat: 6:00 PM – 9:00 PM'}</p>
+
+              <div className="gt-footer-nav-card">
+                <div className="gt-footer-contact-grid">
+                  <a
+                    href={s.instagram_url || 'https://instagram.com/greentrackmartialarts'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="gt-footer-contact-item"
+                  >
+                    <span className="gt-contact-icon gt-icon-insta" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                      </svg>
+                    </span>
+                    <span className="gt-contact-text">
+                      <strong>{instaHandle}</strong>
+                    </span>
+                  </a>
+
+                  <a
+                    href={wpHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="gt-footer-contact-item"
+                  >
+                    <span className="gt-contact-icon gt-icon-wp" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.88 9.88 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+                      </svg>
+                    </span>
+                    <span className="gt-contact-text">
+                      <strong>{wpDisplay}</strong>
+                    </span>
+                  </a>
+
+                  <a
+                    href={`mailto:${mailDisplay}`}
+                    className="gt-footer-contact-item"
+                  >
+                    <span className="gt-contact-icon gt-icon-mail" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                    <span className="gt-contact-text">
+                      <strong>{mailDisplay}</strong>
+                    </span>
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <div className="gt-footer-nav-card">
-              <div className="gt-footer-contact-grid">
-                <a
-                  href={s.instagram_url || 'https://instagram.com/greentrackmartialarts'}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gt-footer-contact-item"
-                >
-                  <span className="gt-contact-icon gt-icon-insta" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                    </svg>
-                  </span>
-                  <span className="gt-contact-text">
-                    <small>Instagram</small>
-                    <strong>{instaHandle}</strong>
-                  </span>
-                </a>
-
-                <a
-                  href={wpHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gt-footer-contact-item"
-                >
-                  <span className="gt-contact-icon gt-icon-wp" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.88 9.88 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
-                    </svg>
-                  </span>
-                  <span className="gt-contact-text">
-                    <small>WhatsApp</small>
-                    <strong>{wpDisplay}</strong>
-                  </span>
-                </a>
-
-                <a
-                  href={`mailto:${mailDisplay}`}
-                  className="gt-footer-contact-item"
-                >
-                  <span className="gt-contact-icon gt-icon-mail" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                  </span>
-                  <span className="gt-contact-text">
-                    <small>Email</small>
-                    <strong>{mailDisplay}</strong>
-                  </span>
-                </a>
-
-                <a
-                  href={s.map_url || 'https://www.google.com/maps/place/GREEN+TRACK+Kung-fu+Of+Karate/@11.2130988,75.8022759,17z'}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gt-footer-contact-item"
-                >
-                  <span className="gt-contact-icon gt-icon-pin" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                  </span>
-                  <span className="gt-contact-text">
-                    <small>Dojo Location (Open in Google Maps)</small>
-                    <strong>{s.address || 'Main Road, Areekkad, Kozhikode, Kerala - 673027'}</strong>
-                  </span>
-                </a>
+            <div className="gt-footer-bottom-row">
+              <div className="gt-footer-status-left">
+                <span>&copy; {new Date().getFullYear()} {s.academy_name || 'Green Track Martial Arts Academy'}</span>
               </div>
             </div>
           </div>
-
-          <div className="gt-footer-bottom-row">
-            <div className="gt-footer-status-left">
-              <span>&copy; {new Date().getFullYear()} {s.academy_name || 'Green Track Martial Arts Academy'}</span>
-              <span className="gt-system-status">
-                <span className="gt-green-dot" /> Admissions Open
-              </span>
-            </div>
-            <nav className="gt-footer-quick-links" aria-label="Footer Quick Links">
-              <Link to="/courses">Courses</Link>
-              <Link to="/timetable">Timetable</Link>
-              <Link to="/achievements">Achievements</Link>
-              <Link to="/admission">Admission</Link>
-              <Link to="/about">About Us</Link>
-              <Link to="/contact">Contact</Link>
-              <Link to="/auth">Member Portal</Link>
-            </nav>
-          </div>
-        </div>
-
-        <div className="gt-footer-glass-wordmark" aria-hidden="true">GREEN TRACK</div>
         </div>
       </div>
     </footer>
