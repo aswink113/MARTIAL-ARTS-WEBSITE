@@ -29,8 +29,19 @@ async function sendForm(url, values) {
   return result;
 }
 
+const PUBLIC_CACHE_KEY = 'gt_public_cache_v1';
+
+function readCachedPublicData() {
+  try {
+    const raw = localStorage.getItem(PUBLIC_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 function App() {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => readCachedPublicData());
   const [error, setError] = useState('');
   useEffect(() => {
     fetch('/api/public/', { credentials: 'same-origin' })
@@ -38,8 +49,17 @@ function App() {
         if (!r.ok) throw new Error('Unable to load academy information.');
         return r.json();
       })
-      .then(setData)
-      .catch((e) => setError(e.message));
+      .then((fresh) => {
+        setData(fresh);
+        try {
+          localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(fresh));
+        } catch {
+          // Ignore storage quota errors
+        }
+      })
+      .catch((e) => {
+        if (!readCachedPublicData()) setError(e.message);
+      });
   }, []);
 
   if (error) {
@@ -916,9 +936,9 @@ function Home({ data }) {
         <div className="wrap gt-founder-stage">
           <div className="gt-founder-hero-grid">
             <div className="gt-founder-editorial-left">
+              <span className="gt-founder-index">01 &bull; FOUNDER&apos;S LEGACY &bull; IN LOVING MEMORY</span>
               <div className="gt-founder-title-wrap">
                 <div className="gt-founder-watermark" aria-hidden="true">Kyoshi Nazar</div>
-                <span className="gt-founder-index">01 &bull; FOUNDER&apos;S LEGACY &bull; IN LOVING MEMORY</span>
                 <h2 className="gt-founder-editorial-title">Kyoshi Nazar Master</h2>
               </div>
               <p className="gt-founder-editorial-sub">

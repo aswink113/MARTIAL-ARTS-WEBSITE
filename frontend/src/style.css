@@ -1877,32 +1877,35 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 3.5rem 0 0;
+  padding: 4.75rem 0 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 24%, rgba(20, 36, 58, 0.1) 0%, transparent 54%),
-    radial-gradient(circle at 86% 68%, rgba(216, 58, 58, 0.06) 0%, transparent 50%),
-    linear-gradient(160deg, #DDE2EA 0%, #CBD2DD 100%);
-  color: #14243A;
+    radial-gradient(ellipse at 78% 36%, rgba(193, 145, 73, 0.13) 0%, transparent 46%),
+    radial-gradient(ellipse at 12% 84%, rgba(24, 43, 67, 0.08) 0%, transparent 52%),
+    linear-gradient(135deg, #F6F2E9 0%, #E9E3D7 100%);
+  color: #17283D;
+  isolation: isolate;
 }
 
 .gt-founder-title-wrap {
   position: relative;
-  display: inline-block;
-  margin: 0 0 0.75rem;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2rem 0 2.25rem;
 }
 
 .gt-founder-watermark {
   position: absolute;
-  top: 44%;
-  left: -0.04em;
+  top: 50%;
+  left: 0.02em;
   transform: translateY(-50%);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(5.5rem, 15vw, 13.5rem);
+  font-size: clamp(5rem, 13vw, 13rem);
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.03em;
-  color: rgba(20, 36, 58, 0.09);
+  color: rgba(23, 40, 61, 0.09);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
@@ -1920,14 +1923,14 @@ button {
 .gt-founder-hero-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 0.95fr);
-  gap: 2rem;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 4rem);
+  align-items: stretch;
 }
 
 .gt-founder-editorial-left {
   align-self: center;
-  padding: 1.5rem 0 2.5rem;
+  padding: 1.25rem 0 3.25rem;
 }
 
 .gt-founder-index {
@@ -1938,7 +1941,7 @@ button {
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #D83A3A;
+  color: #B83236;
   margin-bottom: 0.55rem;
 }
 
@@ -1946,18 +1949,19 @@ button {
   position: relative;
   z-index: 1;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.65rem, 5.2vw, 4.55rem);
+  font-size: clamp(2.55rem, 4.4vw, 4.35rem);
   font-weight: 800;
-  line-height: 0.98;
+  line-height: 1;
   letter-spacing: -0.02em;
-  color: #0B1324;
+  color: #14243A;
+  white-space: nowrap;
   margin: 0;
 }
 
 .gt-founder-editorial-sub {
   font-size: 0.96rem;
   font-weight: 600;
-  color: #64748B;
+  color: #596779;
   margin: 0 0 1.4rem;
 }
 
@@ -1965,7 +1969,7 @@ button {
   max-width: 600px;
   font-size: 0.96rem;
   line-height: 1.72;
-  color: #334155;
+  color: #39485A;
   margin: 0 0 1.5rem;
 }
 
@@ -1980,7 +1984,7 @@ button {
   width: 3px;
   height: 18px;
   border-radius: 999px;
-  background: #D83A3A;
+  background: #B83236;
   flex-shrink: 0;
 }
 
@@ -1989,49 +1993,49 @@ button {
   font-size: 0.88rem;
   font-style: italic;
   font-weight: 600;
-  color: #14243A;
-  white-space: nowrap;
+  color: #26384D;
 }
 
 .gt-founder-editorial-right {
   position: relative;
-  height: 100%;
+  min-height: 0;
   display: flex;
   justify-content: center;
   align-items: flex-end;
+  overflow: visible;
 }
 
 .gt-founder-editorial-portrait {
-  width: min(100%, 760px);
-  height: clamp(580px, 84vh, 840px);
+  width: min(125%, 940px);
+  max-width: none;
+  height: clamp(650px, 92vh, 940px);
   object-fit: contain;
   object-position: bottom center;
   display: block;
-  margin-bottom: -18px;
+  margin-bottom: -20px;
   border-radius: 0;
   box-shadow: none;
-  filter: drop-shadow(0 28px 52px rgba(15, 23, 42, 0.24));
+  filter: drop-shadow(0 24px 42px rgba(15, 23, 42, 0.2));
 }
 
 .gt-founder-portrait-caption {
   position: absolute;
-  right: 0.5rem;
-  bottom: 2.25rem;
-  max-width: 255px;
-  padding: 0.85rem 1rem;
-  border-radius: 14px;
-  background: rgba(11, 16, 28, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  color: rgba(255, 255, 255, 0.94);
+  right: 0;
+  bottom: 2.5rem;
+  max-width: 240px;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(20, 36, 58, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 30px rgba(20, 36, 58, 0.2);
+  color: #FFFFFF;
 }
 
 .gt-founder-caption-line {
   display: block;
   width: 24px;
   height: 2px;
-  background: #E6A23C;
+  background: #D8A34E;
   margin-bottom: 0.45rem;
 }
 
@@ -2045,13 +2049,13 @@ button {
   position: relative;
   z-index: 4;
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: minmax(220px, 260px) 1fr;
   width: 100%;
-  margin-top: 0;
+  margin-top: -16px;
 }
 
 .gt-founder-dock-brand {
-  background: #080B11;
+  background: #0A0D14;
   color: #FFFFFF;
   padding: 1.5rem 2rem;
   display: flex;
@@ -2064,7 +2068,7 @@ button {
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: #E6A23C;
+  color: #F0C477;
 }
 
 .gt-founder-dock-brand strong {
@@ -2079,11 +2083,14 @@ button {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
   padding: 1.45rem 2.5rem;
-  background: linear-gradient(90deg, rgba(16, 22, 34, 0.74) 0%, rgba(9, 12, 18, 0.92) 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  color: #FFFFFF;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.24) 65%, rgba(245, 245, 248, 0.34) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 -10px 30px rgba(15, 23, 42, 0.08);
+  color: #0B1324;
 }
 
 .gt-founder-blur-item {
@@ -2098,34 +2105,40 @@ button {
   border-radius: 50%;
   flex-shrink: 0;
   background: radial-gradient(circle at 35% 35%, #FDE68A 0%, #D97706 60%, #7C2D12 100%);
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
 .gt-founder-blur-item strong {
   display: block;
   font-size: 0.85rem;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-weight: 800;
+  color: #0B1324;
   line-height: 1.25;
 }
 
 .gt-founder-blur-item span {
   display: block;
   font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+  color: #334155;
   margin-top: 0.15rem;
   line-height: 1.35;
 }
 
 @media (max-width: 1024px) {
+  .gt-founder-editorial {
+    min-height: auto;
+    padding-top: 5.5rem;
+  }
+
   .gt-founder-hero-grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
 
   .gt-founder-editorial-left {
-    padding: 1.25rem 0 0.5rem;
+    padding: 1.25rem 0 0;
   }
 
   .gt-founder-blur-dock {
@@ -2137,11 +2150,52 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 1.25rem 1.5rem;
   }
+
+  .gt-founder-editorial-right {
+    min-height: 0;
+  }
+
+  .gt-founder-editorial-portrait {
+    height: min(70vw, 620px);
+  }
 }
 
 @media (max-width: 640px) {
+  .gt-founder-editorial {
+    padding-top: 5rem;
+  }
+
+  .gt-founder-watermark {
+    font-size: clamp(3.2rem, 14vw, 5.5rem);
+  }
+
+  .gt-founder-editorial-title {
+    font-size: clamp(2.45rem, 10vw, 3.5rem);
+    max-width: 100%;
+  }
+
+  .gt-founder-editorial-sub {
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .gt-founder-editorial-lead {
+    font-size: 0.93rem;
+  }
+
+  .gt-founder-editorial-portrait {
+    width: min(115%, 620px);
+    height: min(100vw, 500px);
+  }
+
+  .gt-founder-dock-brand {
+    padding: 1rem 1.25rem;
+  }
+
   .gt-founder-dock-blur {
     grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
   }
 
   .gt-founder-editorial-quote p {
@@ -2150,6 +2204,10 @@ button {
 
   .gt-founder-editorial-lead br {
     display: none;
+  }
+
+  .gt-founder-editorial-title {
+    white-space: normal;
   }
 
   .gt-founder-portrait-caption {
