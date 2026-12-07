@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-PUBLIC_API_CACHE_KEY = "public_api_payload_v1"
+PUBLIC_API_CACHE_KEY = "public_api_payload_v2"
 PUBLIC_API_CACHE_TTL = 300
 from admissions.forms import AdmissionApplicationForm
 from core.forms import GeneralEnquiryForm
@@ -56,6 +56,22 @@ def public_data(request):
                 "accent_color": settings_obj.accent_color,
                 "show_fees_publicly": settings_obj.show_fees_publicly,
                 "logo": _image_url(settings_obj.logo),
+                "founder_name": settings_obj.founder_name,
+                "founder_title": settings_obj.founder_title,
+                "founder_image": _image_url(settings_obj.founder_image),
+                "founder_image_pos_x": int(getattr(settings_obj, "founder_image_pos_x", 78) or 78),
+                "founder_image_pos_y": int(getattr(settings_obj, "founder_image_pos_y", 92) or 92),
+                "founder_image_scale": float(getattr(settings_obj, "founder_image_scale", 1) or 1),
+                "founder_image_saturation": int(getattr(settings_obj, "founder_image_saturation", 100) or 100),
+                "founder_image_intensity": int(getattr(settings_obj, "founder_image_intensity", 100) or 100),
+                "founder_image_bw": bool(getattr(settings_obj, "founder_image_bw", False)),
+                "current_master_name": settings_obj.current_master_name,
+                "current_master_title": settings_obj.current_master_title,
+                "current_master_image": _image_url(settings_obj.current_master_image),
+                "owner_image": _image_url(settings_obj.owner_image) or _image_url(settings_obj.current_master_image),
+                "owner_image_pos_x": int(getattr(settings_obj, "owner_image_pos_x", 50) or 50),
+                "owner_image_pos_y": int(getattr(settings_obj, "owner_image_pos_y", 20) or 20),
+                "owner_image_scale": float(getattr(settings_obj, "owner_image_scale", 1) or 1),
             } if settings_obj else {},
             "banners": [{"title": b.title, "subtitle": b.subtitle, "proof_point": b.proof_point,
                          "image": _image_url(b.image), "button_text": b.button_text,

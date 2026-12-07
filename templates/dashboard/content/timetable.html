@@ -15,7 +15,7 @@
         <i class="bi bi-tags me-1"></i>Add Age Band
       </button>
       {% if editing %}
-        <a href="{% url 'academy_panel:manage_timetable' %}" class="btn btn-danger fw-bold">
+        <a href="{% url 'academy_panel:manage_timetable' %}?sort={{ sort_by }}&dir={{ sort_dir }}" class="btn btn-danger fw-bold">
           <i class="bi bi-plus-lg me-1"></i>Add Class Session
         </a>
       {% else %}
@@ -25,6 +25,29 @@
       {% endif %}
     </div>
   </div>
+
+  <form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3" id="timetableSortForm">
+    {% if editing %}<input type="hidden" name="edit" value="{{ editing.pk }}">{% endif %}
+    <div>
+      <label for="sortBy" class="form-label small fw-bold mb-1">Sort by</label>
+      <select name="sort" id="sortBy" class="form-select form-select-sm" style="min-width: 9rem;" onchange="this.form.submit()">
+        <option value="day" {% if sort_by == 'day' %}selected{% endif %}>Day</option>
+        <option value="course" {% if sort_by == 'course' %}selected{% endif %}>Course</option>
+        <option value="coach" {% if sort_by == 'coach' %}selected{% endif %}>Coach</option>
+        <option value="status" {% if sort_by == 'status' %}selected{% endif %}>Status</option>
+      </select>
+    </div>
+    <div>
+      <label for="sortDir" class="form-label small fw-bold mb-1">Order</label>
+      <select name="dir" id="sortDir" class="form-select form-select-sm" style="min-width: 9rem;" onchange="this.form.submit()">
+        <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>Ascending</option>
+        <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>Descending</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-sm btn-outline-dark fw-semibold">
+      <i class="bi bi-arrow-down-up me-1"></i>Apply
+    </button>
+  </form>
 
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
@@ -59,7 +82,7 @@
             </td>
             <td class="text-end">
               <div class="d-inline-flex gap-1">
-                <a href="?edit={{ s.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
+                <a href="?edit={{ s.pk }}&sort={{ sort_by }}&dir={{ sort_dir }}" class="btn btn-sm btn-outline-dark">Edit</a>
                 <form method="post" class="d-inline" onsubmit="return confirm('Remove this scheduled session?');">
                   {% csrf_token %}
                   <input type="hidden" name="action" value="delete_session">
@@ -82,7 +105,7 @@
       <div class="modal-header">
         <h5 class="modal-title fw-bold">{% if editing %}Edit Class Session{% else %}Add Class Session{% endif %}</h5>
         {% if editing %}
-          <a href="{% url 'academy_panel:manage_timetable' %}" class="btn-close" aria-label="Close"></a>
+          <a href="{% url 'academy_panel:manage_timetable' %}?sort={{ sort_by }}&dir={{ sort_dir }}" class="btn-close" aria-label="Close"></a>
         {% else %}
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         {% endif %}
@@ -113,7 +136,7 @@
         </div>
         <div class="modal-footer">
           {% if editing %}
-            <a href="{% url 'academy_panel:manage_timetable' %}" class="btn btn-outline-secondary">Cancel</a>
+            <a href="{% url 'academy_panel:manage_timetable' %}?sort={{ sort_by }}&dir={{ sort_dir }}" class="btn btn-outline-secondary">Cancel</a>
           {% else %}
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
           {% endif %}

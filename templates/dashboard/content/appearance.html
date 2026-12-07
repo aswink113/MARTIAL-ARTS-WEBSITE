@@ -1,85 +1,877 @@
 {% extends 'dashboard/base.html' %}
 
-{% block title %}Website Appearance — {{ site_settings.academy_name }}{% endblock %}
-{% block page_heading %}Banners &amp; Website Appearance{% endblock %}
+{% block title %}Leadership &amp; Banners — {{ site_settings.academy_name }}{% endblock %}
+{% block page_heading %}Leadership Portraits &amp; Banners{% endblock %}
 
 {% block content %}
-<div class="row g-4">
-  <div class="col-lg-5">
-    <div class="portal-card p-4">
-      <h2 class="h5 fw-bold mb-3">Brand Logo, Colours &amp; Fee Display</h2>
-      <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="save_appearance">
-        {% for field in appearance_form %}
-          <div class="mb-3">
-            {% if field.field.widget.input_type == 'checkbox' %}
-              <div class="form-check">
-                {{ field }}
-                <label class="form-check-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-              </div>
-            {% else %}
-              <label class="form-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-              {{ field }}
-            {% endif %}
-            {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
-          </div>
-        {% endfor %}
-        <button type="submit" class="btn btn-danger w-100 fw-bold">Save Appearance Settings</button>
-      </form>
-    </div>
-  </div>
+<style>
+  .gt-appear-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.25rem; }
+  @media (max-width: 991px) { .gt-appear-grid { grid-template-columns: 1fr; } }
+  .gt-person-card {
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 1.1rem 1.15rem;
+    background: rgba(255,255,255,0.02);
+    height: 100%;
+  }
+  .gt-person-card h3 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 0.35rem;
+  }
+  .gt-person-card .hint { color: var(--bs-secondary-color); font-size: 0.8rem; margin-bottom: 1rem; }
+  .gt-thumb-row { display: flex; gap: 0.85rem; align-items: flex-start; }
+  .gt-thumb {
+    width: 88px; height: 110px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.12); background: #0B0E17;
+  }
+  .gt-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .gt-thumb-empty {
+    width: 100%; height: 100%; display: grid; place-items: center; color: rgba(255,255,255,0.35); font-size: 0.7rem; text-align: center; padding: 0.4rem;
+  }
+  .gt-using-default {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #E6A23C;
+  }
 
-  <div class="col-lg-7">
+  /* Landscape homepage-style live preview */
+  .gt-page-preview {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(216,58,58,0.35);
+    background:
+      radial-gradient(ellipse at 70% 30%, rgba(229,30,42,0.12) 0%, transparent 50%),
+      linear-gradient(160deg, #0B0E17 0%, #141824 55%, #0B0E17 100%);
+    aspect-ratio: 16 / 9;
+    position: relative;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    margin-bottom: 0.65rem;
+  }
+  .gt-page-preview-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.65rem;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .gt-page-preview-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+  }
+  .gt-page-preview-dot:nth-child(1) { background: #ff5f57; }
+  .gt-page-preview-dot:nth-child(2) { background: #febc2e; }
+  .gt-page-preview-dot:nth-child(3) { background: #28c840; }
+  .gt-page-preview-url {
+    margin-left: 0.45rem;
+    flex: 1;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gt-page-preview-body {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 0.75rem;
+    padding: 0.85rem 0.95rem 1rem;
+    height: calc(100% - 28px);
+    align-items: center;
+  }
+  @media (max-width: 575px) {
+    .gt-page-preview { aspect-ratio: 4 / 5; }
+    .gt-page-preview-body { grid-template-columns: 1fr; }
+  }
+  .gt-page-preview-copy .eyebrow {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #E6A23C;
+    margin: 0 0 0.25rem;
+    text-transform: uppercase;
+  }
+  .gt-page-preview-copy h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.45rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #fff;
+    margin: 0 0 0.2rem;
+    line-height: 1.05;
+  }
+  .gt-page-preview-copy .sub {
+    font-size: 0.68rem;
+    color: rgba(255,255,255,0.65);
+    margin: 0 0 0.55rem;
+  }
+  .gt-page-preview-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.55rem;
+  }
+  .gt-page-preview-pills span {
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: #FDE68A;
+    padding: 0.18rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(230,162,60,0.14);
+    border: 1px solid rgba(230,162,60,0.3);
+  }
+  .gt-page-preview-highlight {
+    padding: 0.4rem 0.55rem;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 2px solid #E51E2A;
+    margin-bottom: 0.35rem;
+  }
+  .gt-page-preview-highlight strong {
+    display: block;
+    font-size: 0.62rem;
+    color: #fff;
+    margin-bottom: 0.1rem;
+  }
+  .gt-page-preview-highlight p {
+    margin: 0;
+    font-size: 0.55rem;
+    line-height: 1.35;
+    color: rgba(255,255,255,0.62);
+  }
+  .gt-owner-stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-width: 160px;
+    width: 100%;
+    margin-left: auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid rgba(230,162,60,0.38);
+    background: #07090F;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .gt-owner-stage.is-dragging { cursor: grabbing; }
+  .gt-owner-stage img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transform-origin: center center; pointer-events: none;
+    filter: contrast(1.04) brightness(0.9);
+  }
+  .gt-owner-stage .gt-owner-empty {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: rgba(255,255,255,0.4); font-size: 0.7rem; text-align: center; padding: 0.75rem;
+  }
+  .gt-owner-stage-badge {
+    position: absolute;
+    z-index: 2;
+    left: 8px; right: 8px; bottom: 8px;
+    padding: 0.4rem 0.5rem;
+    border-radius: 8px;
+    background: rgba(11,13,20,0.82);
+    border: 1px solid rgba(230,162,60,0.32);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.35rem;
+    pointer-events: none;
+  }
+  .gt-owner-stage-badge span {
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+  }
+  .gt-owner-stage-badge strong {
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: #F6C56A;
+    text-transform: uppercase;
+  }
+  .gt-owner-hint { text-align: center; font-size: 0.75rem; color: var(--bs-secondary-color); margin-bottom: 1rem; }
+  .gt-slider-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 52px;
+    gap: 0.65rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .gt-slider-row label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 0.02em;
+    color: #F8FAFC !important;
+  }
+  .gt-slider-row label small {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(226, 232, 240, 0.62);
+    margin-top: 0.1rem;
+  }
+  .gt-slider-row output {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: right;
+    color: #FCD34D;
+  }
+  .gt-banner-item {
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 0.85rem 1rem;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+    background: rgba(255,255,255,0.015); margin-bottom: 0.65rem;
+  }
+
+  /* Founder preview = exact live typography, scaled to fit */
+  .gt-page-preview.is-founder {
+    aspect-ratio: 16 / 10;
+    height: auto;
+    min-height: 0;
+    border-color: rgba(184,50,54,0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #E9E3D7;
+  }
+  .gt-page-preview.is-founder .gt-page-preview-chrome {
+    background: rgba(20,36,58,0.06);
+    border-bottom-color: rgba(20,36,58,0.1);
+    flex-shrink: 0;
+  }
+  .gt-page-preview.is-founder .gt-page-preview-url { color: rgba(20,36,58,0.45); }
+  .gt-founder-preview-shell {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background:
+      radial-gradient(ellipse at 78% 36%, rgba(193,145,73,0.13) 0%, transparent 46%),
+      radial-gradient(ellipse at 12% 84%, rgba(24,43,67,0.08) 0%, transparent 52%),
+      linear-gradient(135deg, #F6F2E9 0%, #E9E3D7 100%);
+  }
+  .gt-founder-preview-shell.is-dragging { cursor: grabbing; }
+  .gt-founder-preview-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1440px;
+    height: 900px;
+    transform-origin: top left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    color: #17283D;
+  }
+  .gt-founder-preview-main {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    width: min(1680px, calc(100% - 7%));
+    margin: 0 auto;
+    padding: 4.75rem 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+    gap: 3.5rem;
+    align-items: stretch;
+    box-sizing: border-box;
+  }
+  .gt-founder-preview-left {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    padding: 1.25rem 0 3.25rem;
+    text-align: left;
+  }
+  .gt-founder-preview-index {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #B83236;
+    margin-bottom: 0.55rem;
+    text-align: left;
+  }
+  .gt-founder-preview-title-wrap {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 2rem 0 2.25rem;
+  }
+  .gt-founder-watermark-mini {
+    position: absolute;
+    top: 50%;
+    left: 0.02em;
+    transform: translateY(-50%);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 11.7rem;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: rgba(23,40,61,0.09);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+  }
+  .gt-founder-preview-title {
+    position: relative;
+    z-index: 1;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 3.95rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #14243A;
+    margin: 0;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .gt-founder-preview-sub {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #596779;
+    margin: 0 0 1.4rem;
+    text-align: left;
+  }
+  .gt-founder-preview-lead {
+    max-width: 600px;
+    font-size: 0.96rem;
+    line-height: 1.72;
+    color: #39485A;
+    margin: 0 0 1.5rem;
+    text-align: left;
+  }
+  .gt-founder-preview-quote {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .gt-founder-preview-quote-bar {
+    width: 3px;
+    height: 18px;
+    border-radius: 999px;
+    background: #B83236;
+    flex-shrink: 0;
+  }
+  .gt-founder-preview-quote p {
+    margin: 0;
+    font-size: 0.88rem;
+    font-style: italic;
+    font-weight: 600;
+    color: #26384D;
+    text-align: left;
+  }
+  .gt-founder-portrait-layer-preview {
+    position: absolute;
+    z-index: 3;
+    width: 605px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    transform-origin: bottom center;
+    will-change: left, bottom, transform;
+  }
+  .gt-founder-portrait-layer-preview img#gtFounderPreview {
+    width: 100%;
+    height: 738px;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    margin: 0 0 -84px;
+    border-radius: 0;
+  }
+  .gt-founder-preview-canvas .gt-founder-empty {
+    position: absolute;
+    left: 78%;
+    bottom: 8%;
+    transform: translateX(-50%);
+    z-index: 3;
+    width: 280px;
+    height: 360px;
+    display: grid;
+    place-items: center;
+    color: rgba(20,36,58,0.4);
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 1rem;
+    border: 1px dashed rgba(20,36,58,0.2);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  .gt-founder-preview-caption {
+    position: absolute;
+    right: 0;
+    bottom: 14%;
+    z-index: 3;
+    max-width: 240px;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background: rgba(20,36,58,0.9);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 12px 30px rgba(20,36,58,0.2);
+    color: #fff;
+    pointer-events: none;
+    text-align: left;
+  }
+  .gt-founder-preview-caption-line {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: #D8A34E;
+    margin-bottom: 0.45rem;
+  }
+  .gt-founder-preview-caption p {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .gt-founder-preview-spacer { min-height: 1px; }
+  .gt-founder-preview-dock {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: minmax(220px, 260px) 1fr;
+    width: 100%;
+    margin-top: -36px;
+    flex-shrink: 0;
+  }
+  .gt-founder-preview-dock-brand {
+    background: linear-gradient(145deg, rgba(10,13,20,0.88) 0%, rgba(16,22,34,0.78) 100%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border-top: 1px solid rgba(255,255,255,0.24);
+    color: #fff;
+    padding: 1.45rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .gt-founder-preview-dock-brand span {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #F0C477;
+  }
+  .gt-founder-preview-dock-brand strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .gt-founder-preview-dock-blur {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1.15rem 2.25rem;
+    background: linear-gradient(115deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.16) 45%, rgba(255,255,255,0.28) 78%, rgba(255,255,255,0.14) 100%);
+    border-top: 1.5px solid rgba(255,255,255,0.72);
+    backdrop-filter: blur(36px) saturate(210%);
+  }
+  .gt-founder-preview-blur-item {
+    display: flex;
+    align-items: center;
+    gap: 0.78rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.1) 100%);
+    border: 1px solid rgba(255,255,255,0.55);
+    min-width: 0;
+  }
+  .gt-founder-preview-blur-item img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .gt-founder-preview-blur-item strong {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #0B1324;
+    line-height: 1.25;
+    text-align: left;
+  }
+  .gt-founder-preview-blur-item span {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.3;
+    text-align: left;
+  }
+</style>
+
+<form method="post" enctype="multipart/form-data" id="gtLeadershipForm">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_appearance">
+  {{ appearance_form.founder_image_pos_x }}
+  {{ appearance_form.founder_image_pos_y }}
+  {{ appearance_form.founder_image_scale }}
+  {{ appearance_form.founder_image_saturation }}
+  {{ appearance_form.founder_image_intensity }}
+  {{ appearance_form.owner_image_pos_x }}
+  {{ appearance_form.owner_image_pos_y }}
+  {{ appearance_form.owner_image_scale }}
+
+  <div class="gt-appear-grid mb-4">
     <div class="portal-card p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
         <div>
-          <h3 class="h5 fw-bold mb-0">Configured Banners ({{ banners|length }})</h3>
-          <small class="text-muted">Manage hero banners and call-to-action links.</small>
+          <h2 class="h5 fw-bold mb-1">Founder &amp; Current Master</h2>
+          <small class="text-muted">Update names and portraits shown on the public website.</small>
         </div>
-        {% if editing_banner %}
-          <a href="{% url 'academy_panel:manage_appearance' %}" class="btn btn-danger fw-bold">
-            <i class="bi bi-plus-lg me-1"></i>Add Hero Banner
-          </a>
-        {% else %}
-          <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#bannerFormModal">
-            <i class="bi bi-plus-lg me-1"></i>Add Hero Banner
-          </button>
-        {% endif %}
+        <button type="submit" class="btn btn-danger fw-bold px-4">Save Leadership</button>
       </div>
 
-      {% for b in banners %}
-        <div class="border rounded-3 p-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div class="d-flex align-items-center gap-3">
-            {% if b.image %}
-              <img src="{{ b.image.url }}" alt="{{ b.title }}" class="rounded-2 border" style="width: 72px; height: 42px; object-fit: cover;">
-            {% endif %}
-            <div>
-              <div class="fw-bold">{{ b.title }}</div>
-              <small class="text-muted">{{ b.subtitle|truncatechars:70 }}</small>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="gt-person-card">
+            <h3>Founder</h3>
+            <p class="hint">Memorial / legacy portrait on the home page.</p>
+            <div class="gt-thumb-row mb-3">
+              <div class="gt-thumb" id="gtFounderThumb">
+                {% if founder_display_url %}
+                  <img src="{{ founder_display_url }}" alt="Founder">
+                {% else %}
+                  <div class="gt-thumb-empty">No photo</div>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <label class="form-label small fw-bold" for="{{ appearance_form.founder_name.id_for_label }}">Name</label>
+                {{ appearance_form.founder_name }}
+                <label class="form-label small fw-bold mt-2" for="{{ appearance_form.founder_title.id_for_label }}">Title / Rank</label>
+                {{ appearance_form.founder_title }}
+                {% if founder_using_default and founder_display_url %}
+                  <span class="gt-using-default" id="gtFounderDefaultNote">Website default image</span>
+                {% endif %}
+              </div>
             </div>
-          </div>
-          <div class="d-flex gap-1">
-            <a href="?edit_banner={{ b.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
-            <form method="post">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="toggle_banner">
-              <input type="hidden" name="banner_id" value="{{ b.pk }}">
-              <button type="submit" class="btn btn-sm {% if b.is_active %}btn-success{% else %}btn-outline-secondary{% endif %}">
-                {% if b.is_active %}Active{% else %}Hidden{% endif %}
-              </button>
-            </form>
-            <form method="post" onsubmit="return confirm('Delete this banner?');">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="delete_banner">
-              <input type="hidden" name="banner_id" value="{{ b.pk }}">
-              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-            </form>
+            <label class="form-label small fw-bold" for="{{ appearance_form.founder_image.id_for_label }}">Founder image</label>
+            {{ appearance_form.founder_image }}
+            <div class="form-text">Crop opens automatically — 4:5 portrait works best.</div>
           </div>
         </div>
-      {% endfor %}
+
+        <div class="col-md-6">
+          <div class="gt-person-card">
+            <h3>Current Master</h3>
+            <p class="hint">Director / chief instructor shown as today’s torchbearer.</p>
+            <div class="gt-thumb-row mb-3">
+              <div class="gt-thumb" id="gtMasterThumb">
+                {% if master_display_url %}
+                  <img src="{{ master_display_url }}" alt="Current Master">
+                {% else %}
+                  <div class="gt-thumb-empty">No photo</div>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <label class="form-label small fw-bold" for="{{ appearance_form.current_master_name.id_for_label }}">Name</label>
+                {{ appearance_form.current_master_name }}
+                <label class="form-label small fw-bold mt-2" for="{{ appearance_form.current_master_title.id_for_label }}">Title / Role</label>
+                {{ appearance_form.current_master_title }}
+                {% if master_using_default and master_display_url %}
+                  <span class="gt-using-default" id="gtMasterDefaultNote">Using head coach photo</span>
+                {% endif %}
+              </div>
+            </div>
+            <label class="form-label small fw-bold" for="{{ appearance_form.current_master_image.id_for_label }}">Current master image</label>
+            {{ appearance_form.current_master_image }}
+            <div class="form-text">Optional — falls back to head coach instructor photo if empty.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-card p-4">
+      <h2 class="h5 fw-bold mb-1">Owner Image Framing</h2>
+      <small class="text-muted d-block mb-3">Landscape homepage preview — adjust live position inside the chief instructor section.</small>
+
+      <div class="gt-page-preview" id="gtPagePreview">
+        <div class="gt-page-preview-chrome">
+          <span class="gt-page-preview-dot"></span>
+          <span class="gt-page-preview-dot"></span>
+          <span class="gt-page-preview-dot"></span>
+          <span class="gt-page-preview-url">greentrackmartialarts.com — Chief Instructor</span>
+        </div>
+        <div class="gt-page-preview-body">
+          <div class="gt-page-preview-copy">
+            <p class="eyebrow" id="gtPreviewEyebrow">{{ preview_master_title|upper }}</p>
+            <h3 id="gtPreviewName">{{ preview_master_name }}</h3>
+            <p class="sub" id="gtPreviewSub">Son of Founder <span id="gtPreviewFounderName">{{ preview_founder_name }}</span> • Torchbearer of Green Track</p>
+            <div class="gt-page-preview-pills">
+              <span id="gtPreviewRank">{{ preview_rank }}</span>
+              <span>Kung-Fu Since 2007</span>
+              <span>20+ Years Experience</span>
+            </div>
+            <div class="gt-page-preview-highlight">
+              <strong>Unified Multi-Branch Leadership</strong>
+              <p>Directs training quality across Areekkad, Thiruvannur, and Marad dojos.</p>
+            </div>
+            <div class="gt-page-preview-highlight d-none d-md-block">
+              <strong>Complete 4-Discipline Curriculum</strong>
+              <p>Karate, Kung-Fu, Boxing, and Self-Defense for ages 5–60.</p>
+            </div>
+          </div>
+
+          <div class="gt-owner-stage" id="gtOwnerStage" title="Drag to adjust focus">
+            {% if owner_display_url %}
+              <img
+                id="gtOwnerPreview"
+                src="{{ owner_display_url }}"
+                alt="Owner preview"
+                style="object-position: {{ appearance_form.instance.owner_image_pos_x|default:50 }}% {{ appearance_form.instance.owner_image_pos_y|default:20 }}%; transform: scale({{ appearance_form.instance.owner_image_scale|default:'1.00' }});"
+              >
+            {% else %}
+              <img id="gtOwnerPreview" src="" alt="" style="display:none;">
+              <div class="gt-owner-empty" id="gtOwnerEmpty">Upload an owner image to preview framing</div>
+            {% endif %}
+            <div class="gt-owner-stage-badge">
+              <span id="gtPreviewBadgeTitle">{{ preview_master_title }}</span>
+              <strong id="gtPreviewBadgeRank">{{ preview_rank }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="gt-owner-hint">
+        Drag the portrait to move focus · Size slider zooms
+        {% if owner_using_default and owner_display_url %}
+          · <span class="text-warning">Showing current website image</span>
+        {% endif %}
+      </p>
+
+      <label class="form-label small fw-bold" for="{{ appearance_form.owner_image.id_for_label }}">Owner image</label>
+      {{ appearance_form.owner_image }}
+      <div class="form-text mb-3">Optional separate owner shot — leave empty to reuse Current Master.</div>
+
+      <div class="gt-slider-row">
+        <label for="gtOwnerPosX">Position X<small>Left ↔ Right</small></label>
+        <input type="range" class="form-range" id="gtOwnerPosX" min="0" max="100" value="{{ appearance_form.instance.owner_image_pos_x|default:50 }}">
+        <output id="gtOwnerPosXOut">{{ appearance_form.instance.owner_image_pos_x|default:50 }}%</output>
+      </div>
+      <div class="gt-slider-row">
+        <label for="gtOwnerPosY">Position Y<small>Up ↕ Down</small></label>
+        <input type="range" class="form-range" id="gtOwnerPosY" min="0" max="100" value="{{ appearance_form.instance.owner_image_pos_y|default:20 }}">
+        <output id="gtOwnerPosYOut">{{ appearance_form.instance.owner_image_pos_y|default:20 }}%</output>
+      </div>
+      <div class="gt-slider-row mb-0">
+        <label for="gtOwnerScale">Size<small>Zoom in / out</small></label>
+        <input type="range" class="form-range" id="gtOwnerScale" min="80" max="200" step="1" value="{% widthratio appearance_form.instance.owner_image_scale|default:1 1 100 %}">
+        <output id="gtOwnerScaleOut">{{ appearance_form.instance.owner_image_scale|default:'1.00' }}×</output>
+      </div>
     </div>
   </div>
+
+  <div class="portal-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">Founder Image Framing</h2>
+        <small class="text-muted">Matches the live Founder’s Legacy section — drag or use sliders, then save.</small>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-light fw-semibold px-3" id="gtFounderResetBtn">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+        </button>
+        <button type="submit" class="btn btn-danger fw-bold px-4">Save Leadership</button>
+      </div>
+    </div>
+
+    <div class="gt-page-preview is-founder" id="gtFounderPagePreview">
+      <div class="gt-page-preview-chrome">
+        <span class="gt-page-preview-dot"></span>
+        <span class="gt-page-preview-dot"></span>
+        <span class="gt-page-preview-dot"></span>
+        <span class="gt-page-preview-url">greentrackmartialarts.com — Founder’s Legacy</span>
+      </div>
+
+      <div class="gt-founder-preview-shell" id="gtFounderStage" title="Drag anywhere to place the portrait on the full screen">
+        <div class="gt-founder-preview-canvas" id="gtFounderCanvas">
+        <div class="gt-founder-portrait-layer-preview" id="gtFounderLayer">
+          {% if founder_display_url %}
+            <img id="gtFounderPreview" src="{{ founder_display_url }}" alt="Founder preview">
+          {% else %}
+            <img id="gtFounderPreview" src="" alt="" style="display:none;">
+          {% endif %}
+        </div>
+        {% if not founder_display_url %}
+          <div class="gt-founder-empty" id="gtFounderEmpty">Upload a founder image to preview framing</div>
+        {% endif %}
+
+        <div class="gt-founder-preview-main">
+          <div class="gt-founder-preview-left">
+            <span class="gt-founder-preview-index">Founder of Greentrack</span>
+            <div class="gt-founder-preview-title-wrap">
+              <div class="gt-founder-watermark-mini" id="gtFounderWatermark" aria-hidden="true">{{ preview_founder_name|truncatewords:2 }}</div>
+              <h3 class="gt-founder-preview-title" id="gtFounderPreviewName">{{ preview_founder_name }}</h3>
+            </div>
+            <p class="gt-founder-preview-sub" id="gtFounderPreviewTitle">{{ preview_founder_title }}</p>
+            <p class="gt-founder-preview-lead">
+              Visionary founder of Green Track Martial Arts Academy (Est. 2003, Kozhikode).<br>
+              Dedicated over four decades to Karate, Kung-Fu, Ayurveda &amp; Marma healing,<br>
+              and lifelong humanitarian service across the region.
+            </p>
+            <div class="gt-founder-preview-quote">
+              <span class="gt-founder-preview-quote-bar" aria-hidden="true"></span>
+              <p>“His discipline, compassion, and spirit live on in every bow on the mat.”</p>
+            </div>
+          </div>
+          <div class="gt-founder-preview-spacer" aria-hidden="true"></div>
+        </div>
+
+        <div class="gt-founder-preview-dock">
+          <div class="gt-founder-preview-dock-brand">
+            <span>MEMORIAL TRIBUTE</span>
+            <strong>Est. 2003 • Kozhikode</strong>
+          </div>
+          <div class="gt-founder-preview-dock-blur">
+            <div class="gt-founder-preview-blur-item">
+              <img src="/static/images/icon-yinyang.png" alt="">
+              <div>
+                <strong>8th Dan Black Belt</strong>
+                <span>Karate Grandmaster &amp; AIMMA Core</span>
+              </div>
+            </div>
+            <div class="gt-founder-preview-blur-item">
+              <img src="/static/images/icon-salute.png" alt="">
+              <div>
+                <strong>Chief Kung-Fu Master</strong>
+                <span>Kerala • 40+ Years Mastery</span>
+              </div>
+            </div>
+            <div class="gt-founder-preview-blur-item">
+              <img src="/static/images/icon-ayurveda.png" alt="">
+              <div>
+                <strong>Ayurveda &amp; Marma</strong>
+                <span>Holistic Wellness &amp; Healing</span>
+              </div>
+            </div>
+            <div class="gt-founder-preview-blur-item">
+              <img src="/static/images/icon-humanitarian.png" alt="">
+              <div>
+                <strong>Humanitarian Service</strong>
+                <span>Books, Umbrellas &amp; Community Aid</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <p class="gt-owner-hint">
+      Drag anywhere on the preview to place the portrait on the full screen · Size zooms
+      {% if founder_using_default and founder_display_url %}
+        · <span class="text-warning">Showing current website image</span>
+      {% endif %}
+    </p>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="gt-slider-row">
+          <label for="gtFounderPosX">Screen X<small>Full width 0–100%</small></label>
+          <input type="range" class="form-range" id="gtFounderPosX" min="0" max="100" value="{{ appearance_form.instance.founder_image_pos_x|default:78 }}">
+          <output id="gtFounderPosXOut">{{ appearance_form.instance.founder_image_pos_x|default:78 }}%</output>
+        </div>
+        <div class="gt-slider-row">
+          <label for="gtFounderPosY">Screen Y<small>0 top · 100 bottom</small></label>
+          <input type="range" class="form-range" id="gtFounderPosY" min="0" max="100" value="{{ appearance_form.instance.founder_image_pos_y|default:92 }}">
+          <output id="gtFounderPosYOut">{{ appearance_form.instance.founder_image_pos_y|default:92 }}%</output>
+        </div>
+        <div class="gt-slider-row mb-0">
+          <label for="gtFounderScale">Size<small>Zoom in / out</small></label>
+          <input type="range" class="form-range" id="gtFounderScale" min="80" max="200" step="1" value="{% widthratio appearance_form.instance.founder_image_scale|default:1 1 100 %}">
+          <output id="gtFounderScaleOut">{{ appearance_form.instance.founder_image_scale|default:'1.00' }}×</output>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="fw-bold small text-uppercase mb-2" style="letter-spacing: 0.06em; color: #FCD34D;">Colour Adjust</div>
+        <div class="gt-slider-row">
+          <label for="gtFounderSat">Saturation<small>Colour strength</small></label>
+          <input type="range" class="form-range" id="gtFounderSat" min="0" max="200" value="{{ appearance_form.instance.founder_image_saturation|default:100 }}">
+          <output id="gtFounderSatOut">{{ appearance_form.instance.founder_image_saturation|default:100 }}%</output>
+        </div>
+        <div class="gt-slider-row">
+          <label for="gtFounderIntensity">Intensity<small>Brightness</small></label>
+          <input type="range" class="form-range" id="gtFounderIntensity" min="0" max="200" value="{{ appearance_form.instance.founder_image_intensity|default:100 }}">
+          <output id="gtFounderIntensityOut">{{ appearance_form.instance.founder_image_intensity|default:100 }}%</output>
+        </div>
+        <div class="form-check form-switch mt-2">
+          {{ appearance_form.founder_image_bw }}
+          <label class="form-check-label fw-bold" for="{{ appearance_form.founder_image_bw.id_for_label }}">Black &amp; White</label>
+        </div>
+        <div class="small text-muted mt-2">
+          Colour + framing save together with <strong>Save Leadership</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h3 class="h5 fw-bold mb-0">Hero Banners ({{ banners|length }})</h3>
+      <small class="text-muted">Home page slides and call-to-action links.</small>
+    </div>
+    {% if editing_banner %}
+      <a href="{% url 'academy_panel:manage_appearance' %}" class="btn btn-danger fw-bold">
+        <i class="bi bi-plus-lg me-1"></i>Add Hero Banner
+      </a>
+    {% else %}
+      <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#bannerFormModal">
+        <i class="bi bi-plus-lg me-1"></i>Add Hero Banner
+      </button>
+    {% endif %}
+  </div>
+
+  {% for b in banners %}
+    <div class="gt-banner-item">
+      <div class="d-flex align-items-center gap-3">
+        {% if b.image %}
+          <img src="{{ b.image.url }}" alt="{{ b.title }}" class="rounded-2 border" style="width: 72px; height: 42px; object-fit: cover;">
+        {% endif %}
+        <div>
+          <div class="fw-bold">{{ b.title }}</div>
+          <small class="text-muted">{{ b.subtitle|truncatechars:70 }}</small>
+        </div>
+      </div>
+      <div class="d-flex gap-1">
+        <a href="?edit_banner={{ b.pk }}" class="btn btn-sm btn-outline-light">Edit</a>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle_banner">
+          <input type="hidden" name="banner_id" value="{{ b.pk }}">
+          <button type="submit" class="btn btn-sm {% if b.is_active %}btn-success{% else %}btn-outline-secondary{% endif %}">
+            {% if b.is_active %}Active{% else %}Hidden{% endif %}
+          </button>
+        </form>
+        <form method="post" onsubmit="return confirm('Delete this banner?');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_banner">
+          <input type="hidden" name="banner_id" value="{{ b.pk }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <div class="text-muted small py-3">No banners yet — add a hero slide for the home page.</div>
+  {% endfor %}
 </div>
 
 <!-- Add / Edit Hero Banner Modal -->
@@ -133,4 +925,330 @@
   });
 </script>
 {% endif %}
+
+<script>
+(function () {
+  const ownerInput = document.getElementById('id_owner_image');
+  const founderInput = document.getElementById('id_founder_image');
+  const masterInput = document.getElementById('id_current_master_image');
+  const masterNameInput = document.getElementById('id_current_master_name');
+  const masterTitleInput = document.getElementById('id_current_master_title');
+  const founderNameInput = document.getElementById('id_founder_name');
+  const founderTitleInput = document.getElementById('id_founder_title');
+  const ownerFallback = '{% if owner_display_url %}{{ owner_display_url|escapejs }}{% endif %}';
+  const masterFallback = '{% if master_display_url %}{{ master_display_url|escapejs }}{% endif %}';
+  const founderFallback = '{% if founder_display_url %}{{ founder_display_url|escapejs }}{% endif %}';
+
+  function wireFrameControls(cfg) {
+    const preview = document.getElementById(cfg.previewId);
+    const empty = cfg.emptyId ? document.getElementById(cfg.emptyId) : null;
+    const stage = document.getElementById(cfg.stageId);
+    const hidX = document.getElementById(cfg.hidX);
+    const hidY = document.getElementById(cfg.hidY);
+    const hidS = document.getElementById(cfg.hidS);
+    const rangeX = document.getElementById(cfg.rangeX);
+    const rangeY = document.getElementById(cfg.rangeY);
+    const rangeS = document.getElementById(cfg.rangeS);
+    const outX = document.getElementById(cfg.outX);
+    const outY = document.getElementById(cfg.outY);
+    const outS = document.getElementById(cfg.outS);
+    const defaults = cfg.defaults || { x: 50, y: 50 };
+    const mode = cfg.mode || 'focus'; // focus | pan | fullscreen
+    const panStrength = cfg.panStrength || 0.9;
+    const dragGain = cfg.dragGain || 1;
+    const layer = cfg.layerId ? document.getElementById(cfg.layerId) : null;
+
+    function applyFrame() {
+      if (!preview && !layer) return;
+      const x = Number(rangeX && rangeX.value != null ? rangeX.value : defaults.x);
+      const y = Number(rangeY && rangeY.value != null ? rangeY.value : defaults.y);
+      const s = Number(rangeS && rangeS.value != null ? rangeS.value : 100) / 100;
+      if (mode === 'fullscreen' && layer) {
+        layer.style.left = x + '%';
+        layer.style.top = 'auto';
+        layer.style.bottom = Math.max(0, 100 - y) + '%';
+        layer.style.transform = 'translateX(-50%) scale(' + s.toFixed(2) + ')';
+        if (preview) {
+          preview.style.objectPosition = '50% 100%';
+          preview.style.transform = 'none';
+        }
+      } else if (mode === 'pan' && preview) {
+        const tx = ((x - 50) * panStrength).toFixed(2);
+        const ty = ((y - 50) * panStrength).toFixed(2);
+        preview.style.objectPosition = '50% 100%';
+        preview.style.transform = 'translate(' + tx + '%, ' + ty + '%) scale(' + s.toFixed(2) + ')';
+      } else if (preview) {
+        preview.style.objectPosition = x + '% ' + y + '%';
+        preview.style.transform = 'scale(' + s.toFixed(2) + ')';
+      }
+      if (hidX) hidX.value = String(x);
+      if (hidY) hidY.value = String(y);
+      if (hidS) hidS.value = s.toFixed(2);
+      if (outX) outX.textContent = x + '%';
+      if (outY) outY.textContent = y + '%';
+      if (outS) outS.textContent = s.toFixed(2) + '×';
+    }
+
+    function setPreviewSrc(url) {
+      if (!preview || !url) return;
+      preview.src = url;
+      preview.style.display = 'block';
+      if (layer) layer.style.display = 'flex';
+      if (empty) empty.style.display = 'none';
+    }
+
+    [rangeX, rangeY, rangeS].forEach(function (el) {
+      if (el) el.addEventListener('input', applyFrame);
+    });
+    applyFrame();
+
+    if (stage && preview) {
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      stage.addEventListener('pointerdown', function (e) {
+        if (!preview.src) return;
+        dragging = true;
+        stage.classList.add('is-dragging');
+        lastX = e.clientX;
+        lastY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        if (mode === 'fullscreen') {
+          const nextX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100));
+          // Y uses bottom-anchored mapping: pointer near bottom => high Y
+          const nextY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100));
+          rangeX.value = String(Math.round(nextX));
+          rangeY.value = String(Math.round(nextY));
+        } else {
+          const dx = ((e.clientX - lastX) / Math.max(rect.width, 1)) * 100 * dragGain;
+          const dy = ((e.clientY - lastY) / Math.max(rect.height, 1)) * 100 * dragGain;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          const dir = mode === 'pan' ? 1 : -1;
+          const nextX = Math.max(0, Math.min(100, Number(rangeX.value || defaults.x) + dir * dx));
+          const nextY = Math.max(0, Math.min(100, Number(rangeY.value || defaults.y) + dir * dy));
+          rangeX.value = String(Math.round(nextX));
+          rangeY.value = String(Math.round(nextY));
+        }
+        applyFrame();
+      });
+      function onPointerUp(e) {
+        dragging = false;
+        stage.classList.remove('is-dragging');
+        try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      stage.addEventListener('pointerup', onPointerUp);
+      stage.addEventListener('pointercancel', onPointerUp);
+    }
+
+    return { setPreviewSrc: setPreviewSrc, applyFrame: applyFrame };
+  }
+
+  const ownerFrame = wireFrameControls({
+    previewId: 'gtOwnerPreview',
+    emptyId: 'gtOwnerEmpty',
+    stageId: 'gtOwnerStage',
+    hidX: 'id_owner_image_pos_x',
+    hidY: 'id_owner_image_pos_y',
+    hidS: 'id_owner_image_scale',
+    rangeX: 'gtOwnerPosX',
+    rangeY: 'gtOwnerPosY',
+    rangeS: 'gtOwnerScale',
+    outX: 'gtOwnerPosXOut',
+    outY: 'gtOwnerPosYOut',
+    outS: 'gtOwnerScaleOut',
+    defaults: { x: 50, y: 20 },
+    mode: 'focus',
+  });
+
+  const founderFrame = wireFrameControls({
+    previewId: 'gtFounderPreview',
+    emptyId: 'gtFounderEmpty',
+    stageId: 'gtFounderStage',
+    layerId: 'gtFounderLayer',
+    hidX: 'id_founder_image_pos_x',
+    hidY: 'id_founder_image_pos_y',
+    hidS: 'id_founder_image_scale',
+    rangeX: 'gtFounderPosX',
+    rangeY: 'gtFounderPosY',
+    rangeS: 'gtFounderScale',
+    outX: 'gtFounderPosXOut',
+    outY: 'gtFounderPosYOut',
+    outS: 'gtFounderScaleOut',
+    defaults: { x: 78, y: 92 },
+    mode: 'fullscreen',
+  });
+
+  (function scaleFounderCanvas() {
+    const stage = document.getElementById('gtFounderStage');
+    const canvas = document.getElementById('gtFounderCanvas');
+    if (!stage || !canvas) return;
+    const DESIGN_W = 1440;
+    const DESIGN_H = 900;
+    function fit() {
+      const rect = stage.getBoundingClientRect();
+      const scale = Math.min(rect.width / DESIGN_W, rect.height / DESIGN_H);
+      canvas.style.transform = 'scale(' + scale + ')';
+      canvas.style.left = ((rect.width - DESIGN_W * scale) / 2) + 'px';
+      canvas.style.top = ((rect.height - DESIGN_H * scale) / 2) + 'px';
+    }
+    fit();
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(fit).observe(stage);
+    } else {
+      window.addEventListener('resize', fit);
+    }
+  })();
+
+  (function wireFounderReset() {
+    const btn = document.getElementById('gtFounderResetBtn');
+    if (!btn) return;
+    const defaults = {
+      x: 78,
+      y: 92,
+      scale: 100,
+      sat: 100,
+      intensity: 100,
+      bw: false,
+    };
+    btn.addEventListener('click', function () {
+      const rangeX = document.getElementById('gtFounderPosX');
+      const rangeY = document.getElementById('gtFounderPosY');
+      const rangeS = document.getElementById('gtFounderScale');
+      const rangeSat = document.getElementById('gtFounderSat');
+      const rangeInt = document.getElementById('gtFounderIntensity');
+      const bwInput = document.getElementById('id_founder_image_bw');
+      if (rangeX) rangeX.value = String(defaults.x);
+      if (rangeY) rangeY.value = String(defaults.y);
+      if (rangeS) rangeS.value = String(defaults.scale);
+      if (rangeSat) rangeSat.value = String(defaults.sat);
+      if (rangeInt) rangeInt.value = String(defaults.intensity);
+      if (bwInput) bwInput.checked = defaults.bw;
+      if (founderFrame && founderFrame.applyFrame) founderFrame.applyFrame();
+      if (rangeSat) rangeSat.dispatchEvent(new Event('input'));
+      if (rangeInt) rangeInt.dispatchEvent(new Event('input'));
+      if (bwInput) bwInput.dispatchEvent(new Event('change'));
+    });
+  })();
+
+  (function wireFounderColor() {
+    const preview = document.getElementById('gtFounderPreview');
+    const rangeSat = document.getElementById('gtFounderSat');
+    const rangeInt = document.getElementById('gtFounderIntensity');
+    const outSat = document.getElementById('gtFounderSatOut');
+    const outInt = document.getElementById('gtFounderIntensityOut');
+    const hidSat = document.getElementById('id_founder_image_saturation');
+    const hidInt = document.getElementById('id_founder_image_intensity');
+    const bwInput = document.getElementById('id_founder_image_bw');
+
+    function applyFounderColor() {
+      if (!preview) return;
+      const sat = Number(rangeSat && rangeSat.value != null ? rangeSat.value : 100);
+      const intensity = Number(rangeInt && rangeInt.value != null ? rangeInt.value : 100);
+      const bw = !!(bwInput && bwInput.checked);
+      const colorPart = bw
+        ? 'grayscale(1)'
+        : ('saturate(' + (sat / 100).toFixed(2) + ')');
+      preview.style.filter =
+        colorPart +
+        ' brightness(' + (intensity / 100).toFixed(2) + ')' +
+        ' drop-shadow(0 18px 32px rgba(15,23,42,0.2))';
+      if (hidSat) hidSat.value = String(Math.round(sat));
+      if (hidInt) hidInt.value = String(Math.round(intensity));
+      if (outSat) outSat.textContent = Math.round(sat) + '%';
+      if (outInt) outInt.textContent = Math.round(intensity) + '%';
+      if (rangeSat) {
+        rangeSat.disabled = bw;
+        rangeSat.style.opacity = bw ? '0.45' : '1';
+      }
+    }
+
+    [rangeSat, rangeInt].forEach(function (el) {
+      if (el) el.addEventListener('input', applyFounderColor);
+    });
+    if (bwInput) bwInput.addEventListener('change', applyFounderColor);
+    applyFounderColor();
+  })();
+
+  function watermarkText(name) {
+    return (name || '').trim().split(/\s+/).slice(0, 2).join(' ') || 'Founder';
+  }
+
+  function syncPreviewCopy() {
+    const name = (masterNameInput && masterNameInput.value.trim()) || '{{ preview_master_name|escapejs }}';
+    const title = (masterTitleInput && masterTitleInput.value.trim()) || '{{ preview_master_title|escapejs }}';
+    const founder = (founderNameInput && founderNameInput.value.trim()) || '{{ preview_founder_name|escapejs }}';
+    const founderTitle = (founderTitleInput && founderTitleInput.value.trim()) || '{{ preview_founder_title|escapejs }}';
+    const previewName = document.getElementById('gtPreviewName');
+    const previewEyebrow = document.getElementById('gtPreviewEyebrow');
+    const previewFounderName = document.getElementById('gtPreviewFounderName');
+    const previewBadgeTitle = document.getElementById('gtPreviewBadgeTitle');
+    const founderPreviewName = document.getElementById('gtFounderPreviewName');
+    const founderPreviewTitle = document.getElementById('gtFounderPreviewTitle');
+    const founderWatermark = document.getElementById('gtFounderWatermark');
+    if (previewName) previewName.textContent = name;
+    if (previewEyebrow) previewEyebrow.textContent = title.toUpperCase();
+    if (previewFounderName) previewFounderName.textContent = founder;
+    if (previewBadgeTitle) previewBadgeTitle.textContent = title;
+    if (founderPreviewName) founderPreviewName.textContent = founder;
+    if (founderPreviewTitle) founderPreviewTitle.textContent = founderTitle;
+    if (founderWatermark) founderWatermark.textContent = watermarkText(founder);
+  }
+
+  function wireThumb(input, thumbId, onPicked) {
+    if (!input) return;
+    input.addEventListener('change', function () {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const thumb = document.getElementById(thumbId);
+      if (thumb) {
+        thumb.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'Preview';
+        thumb.appendChild(img);
+      }
+      const noteId = thumbId === 'gtFounderThumb' ? 'gtFounderDefaultNote' : 'gtMasterDefaultNote';
+      const note = document.getElementById(noteId);
+      if (note) note.style.display = 'none';
+      if (typeof onPicked === 'function') onPicked(url);
+    });
+  }
+
+  syncPreviewCopy();
+  [masterNameInput, masterTitleInput, founderNameInput, founderTitleInput].forEach(function (el) {
+    if (el) el.addEventListener('input', syncPreviewCopy);
+  });
+
+  wireThumb(founderInput, 'gtFounderThumb', function (url) {
+    founderFrame.setPreviewSrc(url);
+  });
+  wireThumb(masterInput, 'gtMasterThumb', function (url) {
+    if (!(ownerInput && ownerInput.files && ownerInput.files.length)) {
+      ownerFrame.setPreviewSrc(url);
+    }
+  });
+  if (ownerInput) {
+    ownerInput.addEventListener('change', function () {
+      const file = ownerInput.files && ownerInput.files[0];
+      if (!file) {
+        if (masterFallback) ownerFrame.setPreviewSrc(masterFallback);
+        else if (ownerFallback) ownerFrame.setPreviewSrc(ownerFallback);
+        return;
+      }
+      ownerFrame.setPreviewSrc(URL.createObjectURL(file));
+    });
+  }
+  const founderPreviewEl = document.getElementById('gtFounderPreview');
+  if (founderPreviewEl && !founderPreviewEl.getAttribute('src') && founderFallback) {
+    founderFrame.setPreviewSrc(founderFallback);
+  }
+})();
+</script>
 {% endblock %}

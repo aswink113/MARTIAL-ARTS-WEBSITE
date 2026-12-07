@@ -35,6 +35,19 @@ body {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.portal-sidebar > nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
 }
 
 .portal-brand {
@@ -222,12 +235,22 @@ body {
 .portal-card .form-select,
 .modal-content .form-control,
 .modal-content .form-select {
-  background: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #FFFFFF;
   border-radius: 10px;
   padding: 0.56rem 0.85rem;
   font-size: 0.92rem;
+}
+
+.portal-main .form-select,
+.portal-card .form-select,
+.modal-content .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e2e8f0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 10px;
+  padding-right: 2.25rem;
 }
 
 .portal-card .form-control::placeholder,
@@ -239,7 +262,7 @@ body {
 .portal-card .form-select:focus,
 .modal-content .form-control:focus,
 .modal-content .form-select:focus {
-  background: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.12);
   border-color: rgba(230, 162, 60, 0.72);
   box-shadow: 0 0 0 3px rgba(229, 30, 42, 0.2);
   color: #FFFFFF;

@@ -198,16 +198,18 @@ function Site({ data }) {
           </div>
 
           <div className="nav-cta-slot">
-            {isHome && !scrolled ? (
+            {isHome && !scrolled && (
               <Link className="gt-nav-admission-badge" to="/admission">
                 <span>Admissions Open</span>
               </Link>
-            ) : (
-              <Link className="btn-dojo-nav nav-cta" to="/admission">
-                <span>Join Now</span>
-                <span aria-hidden="true">&rarr;</span>
-              </Link>
             )}
+            <Link
+              className={`btn-dojo-nav nav-cta${isHome && !scrolled ? ' is-home-hero' : ''}`}
+              to="/admission"
+            >
+              <span>Join Now</span>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
           </div>
         </nav>
       </header>
@@ -256,7 +258,7 @@ function Site({ data }) {
               <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.88 9.88 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
             </svg>
           </span>
-          <span>WhatsApp Us</span>
+          <span className="gt-wa-label">WhatsApp Us</span>
         </a>
       )}
     </div>
@@ -273,14 +275,6 @@ function Hero({ data }) {
         className="gt-hero-bg"
       />
       <div className="gt-hero-overlay" />
-
-      <div className="gt-hero-samurai-wrap" aria-hidden="true">
-        <img
-          src="/static/images/hero-sensei-kick.png?v=20261201a"
-          alt=""
-          className="gt-hero-samurai"
-        />
-      </div>
 
       <div className="gt-wind-layer" aria-hidden="true">
         <span className="gt-wind-streak gt-wind-1" />
@@ -324,6 +318,14 @@ function Hero({ data }) {
             </Link>
           </div>
         </div>
+      </div>
+
+      <div className="gt-hero-samurai-wrap" aria-hidden="true">
+        <img
+          src="/static/images/hero-sensei-kick.png?v=20261201a"
+          alt=""
+          className="gt-hero-samurai"
+        />
       </div>
 
       <div className="gt-hero-proof-strip">
@@ -425,10 +427,27 @@ function ScrollDisciplineStory({ courses }) {
     };
   }, [pillars.length]);
 
+  const [userPickedMobile, setUserPickedMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 991px)');
+    if (!mq.matches || userPickedMobile) return;
+    const id = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % pillars.length);
+    }, 3600);
+    return () => clearInterval(id);
+  }, [pillars.length, userPickedMobile]);
+
   const jumpToIndex = (idx) => {
+    setActiveIdx(idx);
+    if (window.innerWidth <= 991) {
+      setUserPickedMobile(true);
+      return;
+    }
     const el = trackRef.current;
     if (!el) return;
     const scrollable = el.offsetHeight - window.innerHeight;
+    if (scrollable <= 0) return;
     const targetTop = window.scrollY + el.getBoundingClientRect().top + (idx / pillars.length) * scrollable + 8;
     window.scrollTo({ top: targetTop, behavior: 'smooth' });
   };
@@ -905,7 +924,55 @@ function BranchesAndBatchesSection({ instructors = [] }) {
 }
 
 function Home({ data }) {
-  const headCoach = data.instructors?.[0];
+  const settings = data.settings || {};
+  const headCoach = data.instructors?.find((i) => i.head_coach) || data.instructors?.[0];
+  const founderName = settings.founder_name || 'Kyoshi Nazar Master';
+  const founderTitle =
+    settings.founder_title ||
+    '8th Dan Black Belt • Chief Kung-Fu Master of Kerala • AIMMA Core Member';
+  const founderImage =
+    settings.founder_image || '/static/images/founder-kyoshi-nazar.png?v=20261207a';
+  const founderPosX = Number.isFinite(Number(settings.founder_image_pos_x))
+    ? Number(settings.founder_image_pos_x)
+    : 78;
+  const founderPosY = Number.isFinite(Number(settings.founder_image_pos_y))
+    ? Number(settings.founder_image_pos_y)
+    : 92;
+  const founderScale = Math.min(
+    2,
+    Math.max(0.8, Number(settings.founder_image_scale) || 1)
+  );
+  const founderSaturation = Math.min(
+    200,
+    Math.max(0, Number(settings.founder_image_saturation) || 100)
+  );
+  const founderIntensity = Math.min(
+    200,
+    Math.max(0, Number(settings.founder_image_intensity) || 100)
+  );
+  const founderBw = Boolean(settings.founder_image_bw);
+  const founderColorFilter = [
+    founderBw ? 'grayscale(1)' : `saturate(${(founderSaturation / 100).toFixed(2)})`,
+    `brightness(${(founderIntensity / 100).toFixed(2)})`,
+    'drop-shadow(0 24px 42px rgba(15, 23, 42, 0.2))',
+  ].join(' ');
+  const masterName = settings.current_master_name || headCoach?.name || '';
+  const masterTitle = settings.current_master_title || 'Director & Chief Instructor';
+  const ownerImage =
+    settings.owner_image ||
+    settings.current_master_image ||
+    headCoach?.photo ||
+    '';
+  const ownerPosX = Number.isFinite(Number(settings.owner_image_pos_x))
+    ? Number(settings.owner_image_pos_x)
+    : 50;
+  const ownerPosY = Number.isFinite(Number(settings.owner_image_pos_y))
+    ? Number(settings.owner_image_pos_y)
+    : 20;
+  const ownerScale = Math.min(
+    2,
+    Math.max(0.8, Number(settings.owner_image_scale) || 1)
+  );
   const topAchievements = (data.achievements || []).slice(0, 3);
   const founderRef = useRef(null);
   const [founderInView, setFounderInView] = useState(false);
@@ -933,17 +1000,34 @@ function Home({ data }) {
         ref={founderRef}
         className={`gt-founder-section gt-founder-editorial ${founderInView ? 'is-inview' : ''}`}
       >
+        <div
+          className="gt-founder-portrait-layer"
+          style={{
+            left: `${founderPosX}%`,
+            top: 'auto',
+            bottom: `${Math.max(0, 100 - founderPosY)}%`,
+            transform: `translateX(-50%) scale(${founderScale})`,
+          }}
+        >
+          <img
+            src={founderImage}
+            alt={founderName}
+            className="gt-founder-editorial-portrait"
+            style={{ filter: founderColorFilter }}
+          />
+        </div>
+
         <div className="wrap gt-founder-stage">
           <div className="gt-founder-hero-grid">
             <div className="gt-founder-editorial-left">
-              <span className="gt-founder-index">01 &bull; FOUNDER&apos;S LEGACY &bull; IN LOVING MEMORY</span>
+              <span className="gt-founder-index">Founder of Greentrack</span>
               <div className="gt-founder-title-wrap">
-                <div className="gt-founder-watermark" aria-hidden="true">Kyoshi Nazar</div>
-                <h2 className="gt-founder-editorial-title">Kyoshi Nazar Master</h2>
+                <div className="gt-founder-watermark" aria-hidden="true">
+                  {(founderName || '').split(' ').slice(0, 2).join(' ') || 'Founder'}
+                </div>
+                <h2 className="gt-founder-editorial-title">{founderName}</h2>
               </div>
-              <p className="gt-founder-editorial-sub">
-                8th Dan Black Belt &bull; Chief Kung-Fu Master of Kerala &bull; AIMMA Core Member
-              </p>
+              <p className="gt-founder-editorial-sub">{founderTitle}</p>
 
               <p className="gt-founder-editorial-lead">
                 Visionary founder of Green Track Martial Arts Academy (Est. 2003, Kozhikode).
@@ -959,19 +1043,7 @@ function Home({ data }) {
               </div>
             </div>
 
-            <div className="gt-founder-editorial-right">
-              <img
-                src="/static/images/founder-kyoshi-nazar.png?v=20261207a"
-                alt="Kyoshi Nazar Master"
-                className="gt-founder-editorial-portrait"
-              />
-              <div className="gt-founder-portrait-caption">
-                <span className="gt-founder-caption-line" aria-hidden="true" />
-                <p>
-                  Mentored generations of students while supporting education, local sports &amp; families in need.
-                </p>
-              </div>
-            </div>
+            <div className="gt-founder-editorial-right" aria-hidden="true" />
           </div>
         </div>
 
@@ -1021,19 +1093,21 @@ function Home({ data }) {
         </div>
       </section>
 
-      {headCoach && (
+      {(masterName || ownerImage) && (
         <section className="statement gt-chief-section">
           <div className="wrap">
             <div className="gt-chief-split">
               <div className="gt-chief-content">
-                <p className="eyebrow" style={{ color: '#E6A23C' }}>DIRECTOR &amp; CHIEF INSTRUCTOR</p>
-                <h2 className="gt-chief-title">{headCoach.name}</h2>
+                <p className="eyebrow" style={{ color: '#E6A23C' }}>
+                  {(masterTitle || 'DIRECTOR & CHIEF INSTRUCTOR').toUpperCase()}
+                </p>
+                <h2 className="gt-chief-title">{masterName || headCoach?.name}</h2>
                 <p className="gt-chief-subtitle">
-                  Son of Founder Kyoshi Nazar Master &bull; Torchbearer of Green Track
+                  Son of Founder {founderName} &bull; Torchbearer of Green Track
                 </p>
 
                 <div className="gt-legacy-pills">
-                  <span>{headCoach.rank || 'Karate 3rd Dan Black Belt'}</span>
+                  <span>{headCoach?.rank || 'Karate 3rd Dan Black Belt'}</span>
                   <span>Kung-Fu Since 2007</span>
                   <span>20+ Years Experience</span>
                   <span>3 Active Kozhikode Branches</span>
@@ -1067,12 +1141,20 @@ function Home({ data }) {
               </div>
 
               <div className="gt-chief-photo-frame">
-                {headCoach.photo && (
-                  <img src={headCoach.photo} alt={headCoach.name} className="gt-chief-photo" />
-                )}
+                {ownerImage ? (
+                  <img
+                    src={ownerImage}
+                    alt={masterName || headCoach?.name || 'Current Master'}
+                    className="gt-chief-photo"
+                    style={{
+                      objectPosition: `${ownerPosX}% ${ownerPosY}%`,
+                      transform: `scale(${ownerScale})`,
+                    }}
+                  />
+                ) : null}
                 <div className="gt-chief-photo-badge">
-                  <span>Chief Instructor</span>
-                  <strong>{headCoach.rank || '3rd Dan Black Belt'}</strong>
+                  <span>{masterTitle || 'Chief Instructor'}</span>
+                  <strong>{headCoach?.rank || '3rd Dan Black Belt'}</strong>
                 </div>
               </div>
             </div>

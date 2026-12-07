@@ -201,13 +201,72 @@ class AcademyInfoForm(forms.ModelForm):
 class WebsiteAppearanceForm(forms.ModelForm):
     class Meta:
         model = SiteSettings
-        fields = ['logo', 'primary_color', 'action_color', 'accent_color', 'show_fees_publicly']
+        fields = [
+            'founder_name',
+            'founder_title',
+            'founder_image',
+            'founder_image_pos_x',
+            'founder_image_pos_y',
+            'founder_image_scale',
+            'founder_image_saturation',
+            'founder_image_intensity',
+            'founder_image_bw',
+            'current_master_name',
+            'current_master_title',
+            'current_master_image',
+            'owner_image',
+            'owner_image_pos_x',
+            'owner_image_pos_y',
+            'owner_image_scale',
+        ]
         widgets = {
-            'logo': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*', 'data-crop-preset': '1', 'data-crop-label': 'Academy Logo (1:1)'}),
-            'primary_color': forms.TextInput(attrs={'class': 'form-control', 'type': 'color'}),
-            'action_color': forms.TextInput(attrs={'class': 'form-control', 'type': 'color'}),
-            'accent_color': forms.TextInput(attrs={'class': 'form-control', 'type': 'color'}),
-            'show_fees_publicly': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'founder_name': forms.TextInput(attrs={
+                'class': 'form-control form-control-lg',
+                'placeholder': 'Founder full name',
+            }),
+            'founder_title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Rank / legacy line',
+            }),
+            'founder_image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'data-crop-preset': '0.8',
+                'data-crop-label': 'Founder Portrait (4:5)',
+            }),
+            'founder_image_pos_x': forms.HiddenInput(attrs={'id': 'id_founder_image_pos_x'}),
+            'founder_image_pos_y': forms.HiddenInput(attrs={'id': 'id_founder_image_pos_y'}),
+            'founder_image_scale': forms.HiddenInput(attrs={'id': 'id_founder_image_scale'}),
+            'founder_image_saturation': forms.HiddenInput(attrs={'id': 'id_founder_image_saturation'}),
+            'founder_image_intensity': forms.HiddenInput(attrs={'id': 'id_founder_image_intensity'}),
+            'founder_image_bw': forms.CheckboxInput(attrs={
+                'class': 'form-check-input',
+                'id': 'id_founder_image_bw',
+            }),
+            'current_master_name': forms.TextInput(attrs={
+                'class': 'form-control form-control-lg',
+                'placeholder': 'Current master / director name',
+            }),
+            'current_master_title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Director & Chief Instructor',
+            }),
+            'current_master_image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'data-crop-preset': '0.8',
+                'data-crop-label': 'Current Master Portrait (4:5)',
+            }),
+            'owner_image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'data-crop-preset': '0.8',
+                'data-crop-label': 'Owner Portrait (4:5)',
+                'id': 'id_owner_image',
+            }),
+            'owner_image_pos_x': forms.HiddenInput(attrs={'id': 'id_owner_image_pos_x'}),
+            'owner_image_pos_y': forms.HiddenInput(attrs={'id': 'id_owner_image_pos_y'}),
+            'owner_image_scale': forms.HiddenInput(attrs={'id': 'id_owner_image_scale'}),
         }
 
 

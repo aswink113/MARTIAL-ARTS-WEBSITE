@@ -53,6 +53,80 @@ class SiteSettings(models.Model):
         help_text='Show monthly course fees on Courses and Timetable pages.',
     )
 
+    # Founder & Current Master (public website legacy / leadership)
+    founder_name = models.CharField(max_length=120, default='Kyoshi Nazar Master')
+    founder_title = models.CharField(
+        max_length=200,
+        blank=True,
+        default='8th Dan Black Belt • Chief Kung-Fu Master of Kerala',
+    )
+    founder_image = models.ImageField(
+        upload_to='branding/founder/',
+        blank=True,
+        null=True,
+        validators=[validate_safe_image],
+    )
+    founder_image_pos_x = models.PositiveSmallIntegerField(
+        default=78,
+        help_text='Horizontal full-screen position 0–100 for founder portrait.',
+    )
+    founder_image_pos_y = models.PositiveSmallIntegerField(
+        default=92,
+        help_text='Vertical full-screen position 0–100 (100 = bottom of section).',
+    )
+    founder_image_scale = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        default=1.00,
+        help_text='Zoom scale for founder portrait (0.80–2.00).',
+    )
+    founder_image_saturation = models.PositiveSmallIntegerField(
+        default=100,
+        help_text='Colour saturation 0–200 (100 = normal).',
+    )
+    founder_image_intensity = models.PositiveSmallIntegerField(
+        default=100,
+        help_text='Brightness / intensity 0–200 (100 = normal).',
+    )
+    founder_image_bw = models.BooleanField(
+        default=False,
+        help_text='Display founder portrait in black and white.',
+    )
+    current_master_name = models.CharField(max_length=120, blank=True, default='')
+    current_master_title = models.CharField(
+        max_length=200,
+        blank=True,
+        default='Director & Chief Instructor',
+    )
+    current_master_image = models.ImageField(
+        upload_to='branding/master/',
+        blank=True,
+        null=True,
+        validators=[validate_safe_image],
+    )
+    # Owner portrait framing (preview + pan/zoom on public site)
+    owner_image = models.ImageField(
+        upload_to='branding/owner/',
+        blank=True,
+        null=True,
+        validators=[validate_safe_image],
+        help_text='Optional owner/academy portrait. Falls back to Current Master image when empty.',
+    )
+    owner_image_pos_x = models.PositiveSmallIntegerField(
+        default=50,
+        help_text='Horizontal focal point 0–100 (object-position).',
+    )
+    owner_image_pos_y = models.PositiveSmallIntegerField(
+        default=20,
+        help_text='Vertical focal point 0–100 (object-position).',
+    )
+    owner_image_scale = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        default=1.00,
+        help_text='Zoom scale for owner portrait (0.80–2.00).',
+    )
+
     # About & Philosophy
     founded_year = models.PositiveIntegerField(default=2014)
     academy_story = models.TextField(

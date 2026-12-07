@@ -8,6 +8,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.core.cache import cache
 from django.db.models import Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
+from django.templatetags.static import static
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -449,13 +450,38 @@ def manage_timetable_view(request):
         form = ClassSessionForm(instance=instance)
         age_form = AgeCategoryForm()
 
+    sort_options = {
+        'course': ('course__name', 'weekday', 'start_time'),
+        'day': ('weekday', 'start_time'),
+        'coach': ('instructor__name', 'weekday', 'start_time'),
+        'status': ('is_active', 'weekday', 'start_time'),
+    }
+    sort_by = request.GET.get('sort', 'day')
+    if sort_by not in sort_options:
+        sort_by = 'day'
+    sort_dir = request.GET.get('dir', 'asc')
+    if sort_dir not in ('asc', 'desc'):
+        sort_dir = 'asc'
+
+    order_fields = list(sort_options[sort_by])
+    if sort_dir == 'desc':
+        order_fields = [f'-{field}' for field in order_fields]
+
+    sessions = (
+        ClassSession.objects
+        .select_related('course', 'instructor', 'age_category')
+        .order_by(*order_fields)
+    )
+
     return render(request, 'dashboard/content/timetable.html', {
-        'sessions': ClassSession.objects.select_related('course', 'instructor', 'age_category').all(),
+        'sessions': sessions,
         'age_categories': AgeCategory.objects.all(),
         'form': form,
         'age_form': age_form,
         'editing': instance,
         'active_nav': 'timetable',
+        'sort_by': sort_by,
+        'sort_dir': sort_dir,
     })
 
 
@@ -598,7 +624,7 @@ def manage_academy_info_view(request):
 
 @admin_panel_required
 def manage_appearance_view(request):
-    """Manage logo, brand colours, fee visibility, and home hero banners."""
+    """Manage founder / current master portraits and home hero banners."""
     settings_obj = SiteSettings.objects.first() or SiteSettings.objects.create()
     edit_banner_id = request.GET.get('edit_banner')
     editing_banner = get_object_or_404(Banner, pk=edit_banner_id) if edit_banner_id and edit_banner_id.isdigit() else None
@@ -611,8 +637,29 @@ def manage_appearance_view(request):
         if action == 'save_appearance':
             appearance_form = WebsiteAppearanceForm(request.POST, request.FILES, instance=settings_obj)
             if appearance_form.is_valid():
-                appearance_form.save()
-                messages.success(request, 'Website appearance & theme settings updated.')
+                saved = appearance_form.save(commit=False)
+                # Clamp framing controls for safe CSS use
+                saved.founder_image_pos_x = max(0, min(100, int(saved.founder_image_pos_x or 78)))
+                saved.founder_image_pos_y = max(0, min(100, int(saved.founder_image_pos_y or 92)))
+                try:
+                    founder_scale = float(saved.founder_image_scale or 1)
+                except (TypeError, ValueError):
+                    founder_scale = 1.0
+                saved.founder_image_scale = max(0.8, min(2.0, round(founder_scale, 2)))
+                saved.founder_image_saturation = max(0, min(200, int(saved.founder_image_saturation or 100)))
+                saved.founder_image_intensity = max(0, min(200, int(saved.founder_image_intensity or 100)))
+                saved.founder_image_bw = bool(saved.founder_image_bw)
+
+                saved.owner_image_pos_x = max(0, min(100, int(saved.owner_image_pos_x or 50)))
+                saved.owner_image_pos_y = max(0, min(100, int(saved.owner_image_pos_y or 20)))
+                try:
+                    scale = float(saved.owner_image_scale or 1)
+                except (TypeError, ValueError):
+                    scale = 1.0
+                saved.owner_image_scale = max(0.8, min(2.0, round(scale, 2)))
+                saved.save()
+                appearance_form.save_m2m()
+                messages.success(request, 'Founder, master & owner portraits updated.')
                 return redirect('academy_panel:manage_appearance')
         elif action == 'save_banner':
             b_id = request.POST.get('banner_id')
@@ -634,12 +681,50 @@ def manage_appearance_view(request):
             messages.success(request, 'Banner deleted.')
             return redirect('academy_panel:manage_appearance')
 
+    head_coach = (
+        Instructor.objects.filter(is_head_coach=True, is_active=True).first()
+        or Instructor.objects.filter(is_active=True).first()
+    )
+    default_founder_url = static('images/founder-kyoshi-nazar.png')
+    founder_display_url = (
+        settings_obj.founder_image.url if settings_obj.founder_image else default_founder_url
+    )
+    master_display_url = (
+        settings_obj.current_master_image.url
+        if settings_obj.current_master_image
+        else (head_coach.photo.url if head_coach and head_coach.photo else '')
+    )
+    owner_display_url = (
+        settings_obj.owner_image.url
+        if settings_obj.owner_image
+        else master_display_url
+    )
+
     return render(request, 'dashboard/content/appearance.html', {
         'appearance_form': appearance_form,
         'banner_form': banner_form,
         'editing_banner': editing_banner,
         'banners': Banner.objects.all(),
         'active_nav': 'appearance',
+        'founder_display_url': founder_display_url,
+        'master_display_url': master_display_url,
+        'owner_display_url': owner_display_url,
+        'founder_using_default': not bool(settings_obj.founder_image),
+        'master_using_default': not bool(settings_obj.current_master_image),
+        'owner_using_default': not bool(settings_obj.owner_image),
+        'preview_master_name': (
+            settings_obj.current_master_name
+            or (head_coach.name if head_coach else 'Current Master')
+        ),
+        'preview_master_title': (
+            settings_obj.current_master_title or 'Director & Chief Instructor'
+        ),
+        'preview_founder_name': settings_obj.founder_name or 'Kyoshi Nazar Master',
+        'preview_founder_title': (
+            settings_obj.founder_title
+            or '8th Dan Black Belt • Chief Kung-Fu Master of Kerala'
+        ),
+        'preview_rank': (head_coach.rank_grade if head_coach and head_coach.rank_grade else '3rd Dan Black Belt'),
     })
 
 
