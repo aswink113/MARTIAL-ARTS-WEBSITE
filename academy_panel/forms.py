@@ -23,6 +23,20 @@ class StaffLoginForm(forms.Form):
     )
 
 
+class AdminOTPForm(forms.Form):
+    otp = forms.CharField(
+        max_length=6,
+        min_length=6,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control form-control-lg gt-otp-input',
+            'placeholder': '000000',
+            'inputmode': 'numeric',
+            'autocomplete': 'one-time-code',
+            'autofocus': True,
+        })
+    )
+
+
 class CourseForm(forms.ModelForm):
     class Meta:
         model = Course

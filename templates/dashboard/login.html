@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Sign In — {{ site_settings.academy_name }}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/greentrack-logo.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -110,17 +111,16 @@
       100% { transform: translate(-35%, -62%) scale(1.18); }
     }
 
-    /* Glassmorphism Split Card */
+    /* Single Centered Glassmorphism Modal Card */
     .gt-login-shell {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 920px;
-      border-radius: 26px;
+      max-width: 440px;
+      border-radius: 24px;
       overflow: hidden;
-      display: grid;
-      grid-template-columns: 1.02fr 1fr;
-      background: rgba(16, 20, 32, 0.56);
+      display: block;
+      background: rgba(16, 20, 32, 0.64);
       border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(26px) saturate(160%);
       -webkit-backdrop-filter: blur(26px) saturate(160%);
@@ -333,44 +333,13 @@
   </div>
 
   <main class="gt-login-shell">
-    <section class="gt-login-brand">
-      <div>
-        <span class="gt-brand-pill">
-          <i class="bi bi-shield-lock-fill"></i> Est. 2003 &bull; Kozhikode
-        </span>
-        <div class="d-flex align-items-center gap-3 mt-4">
-          <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" style="height: 58px; width: auto; border-radius: 12px; background: rgba(255,255,255,0.08); padding: 4px;">
-          <div>
-            <div class="small text-uppercase fw-bold" style="color: #E6A23C; letter-spacing: 0.1em;">Kung-Fu &bull; Karate</div>
-            <div class="fw-bold text-white">{{ site_settings.academy_name }}</div>
-          </div>
-        </div>
-        <h2 class="gt-brand-title">Academy Command Portal</h2>
-        <p class="gt-brand-sub">
-          Manage courses, instructors, timetables, gallery, achievements, and student admissions from one unified workspace.
-        </p>
-      </div>
-
-      <div class="gt-brand-features">
-        <div class="gt-brand-feat">
-          <i class="bi bi-crop"></i>
-          <span>Built-in card-size image cropper for all sections</span>
-        </div>
-        <div class="gt-brand-feat">
-          <i class="bi bi-people-fill"></i>
-          <span>Live updates for instructors, batches &amp; branches</span>
-        </div>
-        <div class="gt-brand-feat">
-          <i class="bi bi-person-lines-fill"></i>
-          <span>Instant access to admission applications &amp; enquiries</span>
-        </div>
-      </div>
-    </section>
-
     <section class="gt-login-form-pane">
-      <div class="d-md-none text-center mb-3">
-        <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" height="48" class="mb-2 rounded-2">
-        <div class="fw-bold">{{ site_settings.academy_name }}</div>
+      <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom border-white border-opacity-10">
+        <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" style="height: 52px; width: auto; border-radius: 12px; background: rgba(255,255,255,0.08); padding: 4px;">
+        <div>
+          <div class="small text-uppercase fw-bold" style="color: #E6A23C; letter-spacing: 0.1em; font-size: 0.7rem;">Kung-Fu &bull; Karate</div>
+          <div class="fw-bold text-white fs-5">{{ site_settings.academy_name }}</div>
+        </div>
       </div>
 
       <h1 class="gt-form-heading">Admin Sign In</h1>

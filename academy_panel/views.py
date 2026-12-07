@@ -1,13 +1,20 @@
+import hmac
+import secrets
+import time
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
+from django.core.cache import cache
 from django.db.models import Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .decorators import admin_panel_required
 from .forms import (
     StaffLoginForm,
+    AdminOTPForm,
     CourseForm,
     InstructorForm,
     ClassSessionForm,
@@ -22,6 +29,7 @@ from .forms import (
     UpcomingEventForm,
 )
 from core.models import SiteSettings, Banner, GeneralEnquiry, UpcomingEvent
+from core.notifications import send_admin_otp_email, send_login_alert_email
 from courses.models import Course, Instructor, AgeCategory
 from timetable.models import ClassSession
 from admissions.models import AdmissionApplication
@@ -29,12 +37,36 @@ from gallery.models import GalleryCategory, GalleryItem
 from achievements.models import Achievement
 
 
+def _client_ip(request):
+    return (
+        request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+        or request.META.get('REMOTE_ADDR', 'unknown')
+    )
+
+
+def _issue_admin_otp(request, user, next_url):
+    otp_code = f'{secrets.randbelow(1_000_000):06d}'
+    cache.set(
+        f'admin_otp:{user.pk}',
+        {'otp': otp_code, 'attempts': 0, 'next': next_url, 'issued_at': time.time()},
+        timeout=300,
+    )
+    request.session['pending_admin_otp_uid'] = user.pk
+    send_admin_otp_email(otp_code, user.username, _client_ip(request))
+
+
 def staff_login_view(request):
-    """Branded Greentrack Martial Arts single-admin sign-in page."""
+    """Branded Greentrack Martial Arts single-admin sign-in page (Step 1: password + email OTP)."""
     if request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
         return redirect('academy_panel:overview')
 
     if request.method == 'POST':
+        client_ip = _client_ip(request)
+        rate_key = f'academy_login_fail:{client_ip}'
+        if (cache.get(rate_key) or 0) >= 8:
+            messages.error(request, 'Too many failed sign-in attempts. Please wait 5 minutes and try again.')
+            return render(request, 'dashboard/login.html', {'form': StaffLoginForm(request.POST)}, status=429)
+
         form = StaffLoginForm(request.POST)
         if form.is_valid():
             user = authenticate(
@@ -43,14 +75,99 @@ def staff_login_view(request):
                 password=form.cleaned_data['password'],
             )
             if user is not None and user.is_active and (user.is_staff or user.is_superuser):
-                login(request, user)
-                next_url = request.GET.get('next') or 'academy_panel:overview'
-                return redirect(next_url)
+                cache.delete(rate_key)
+                raw_next = request.GET.get('next', '')
+                next_url = raw_next if url_has_allowed_host_and_scheme(
+                    raw_next, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+                ) else 'academy_panel:overview'
+                try:
+                    _issue_admin_otp(request, user, next_url)
+                except Exception:
+                    messages.error(request, 'Unable to send OTP email right now. Please check SMTP configuration.')
+                    return render(request, 'dashboard/login.html', {'form': form}, status=503)
+                return redirect('academy_panel:verify_otp')
+            cache.set(rate_key, (cache.get(rate_key) or 0) + 1, 300)
             messages.error(request, 'Invalid admin username or password.')
     else:
         form = StaffLoginForm()
 
     return render(request, 'dashboard/login.html', {'form': form})
+
+
+def staff_verify_otp_view(request):
+    """Step 2 of Admin Sign-In: verify 6-digit email OTP and send login alert."""
+    if request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
+        return redirect('academy_panel:overview')
+
+    uid = request.session.get('pending_admin_otp_uid')
+    if not uid:
+        messages.error(request, 'Please sign in with your admin username and password first.')
+        return redirect('academy_panel:login')
+
+    User = get_user_model()
+    user = User.objects.filter(pk=uid, is_active=True).first()
+    if user is None or (not user.is_staff and not user.is_superuser):
+        request.session.pop('pending_admin_otp_uid', None)
+        return redirect('academy_panel:login')
+
+    cache_key = f'admin_otp:{user.pk}'
+    otp_state = cache.get(cache_key)
+    resend_remaining = (
+        max(0, int(60 - (time.time() - otp_state.get('issued_at', 0))))
+        if otp_state
+        else 0
+    )
+    alert_email = getattr(settings, 'ADMIN_ALERT_EMAIL', 'greentrackmartialartsacademy@gmail.com')
+    local_part, _, domain = alert_email.partition('@')
+    masked_email = f'{local_part[:2]}***@{domain}' if domain else alert_email
+
+    if request.method == 'POST':
+        if request.POST.get('action') == 'resend':
+            if resend_remaining > 0:
+                messages.error(request, f'Please wait {resend_remaining}s before requesting another OTP.')
+                return redirect('academy_panel:verify_otp')
+            next_url = (otp_state or {}).get('next', 'academy_panel:overview')
+            try:
+                _issue_admin_otp(request, user, next_url)
+                messages.success(request, f'A new 6-digit OTP has been sent to {masked_email}.')
+            except Exception:
+                messages.error(request, 'Unable to resend OTP email right now. Please check SMTP configuration.')
+            return redirect('academy_panel:verify_otp')
+
+        form = AdminOTPForm(request.POST)
+        if not otp_state:
+            messages.error(request, 'Your OTP has expired. Click Resend OTP or sign in again.')
+        elif form.is_valid():
+            submitted = form.cleaned_data['otp'].strip()
+            if hmac.compare_digest(submitted, otp_state['otp']):
+                cache.delete(cache_key)
+                request.session.pop('pending_admin_otp_uid', None)
+                login(request, user)
+                send_login_alert_email(
+                    user.username,
+                    _client_ip(request),
+                    request.META.get('HTTP_USER_AGENT', ''),
+                )
+                return redirect(otp_state.get('next', 'academy_panel:overview'))
+
+            attempts = otp_state['attempts'] + 1
+            if attempts >= 5:
+                cache.delete(cache_key)
+                request.session.pop('pending_admin_otp_uid', None)
+                messages.error(request, 'Too many invalid OTP attempts. Please sign in again.')
+                return redirect('academy_panel:login')
+
+            otp_state['attempts'] = attempts
+            cache.set(cache_key, otp_state, timeout=300)
+            messages.error(request, f'Invalid OTP code. {5 - attempts} attempt(s) remaining.')
+    else:
+        form = AdminOTPForm()
+
+    return render(request, 'dashboard/verify_otp.html', {
+        'form': form,
+        'masked_email': masked_email,
+        'resend_remaining': resend_remaining,
+    })
 
 
 def staff_logout_view(request):

@@ -5,6 +5,7 @@ app_name = 'academy_panel'
 
 urlpatterns = [
     path('login/', views.staff_login_view, name='login'),
+    path('verify-otp/', views.staff_verify_otp_view, name='verify_otp'),
     path('logout/', views.staff_logout_view, name='logout'),
     path('', views.overview_view, name='overview'),
 

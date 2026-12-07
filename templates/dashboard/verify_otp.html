@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify OTP — {{ site_settings.academy_name }}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/greentrack-logo.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(229, 30, 42, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(230, 162, 60, 0.16) 0%, transparent 45%),
+        linear-gradient(145deg, #06080D 0%, #0D111C 55%, #160B12 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .gt-otp-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 2.5rem 2.25rem;
+      border-radius: 24px;
+      background: rgba(16, 20, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .gt-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin: 0 0 0.25rem;
+    }
+    .gt-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+    .gt-otp-input {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: #FFFFFF !important;
+      border-radius: 12px !important;
+      font-size: 1.45rem !important;
+      font-weight: 800;
+      letter-spacing: 0.45em;
+      text-align: center;
+      padding: 0.75rem 1rem !important;
+    }
+    .gt-otp-input:focus {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: #E6A23C !important;
+      box-shadow: 0 0 0 3px rgba(230, 162, 60, 0.24) !important;
+    }
+    .gt-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 0.9rem 1.25rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #E51E2A 0%, #B8141F 100%);
+      box-shadow: 0 12px 28px rgba(229, 30, 42, 0.35);
+      cursor: pointer;
+    }
+    .gt-back-link {
+      color: rgba(255, 255, 255, 0.65);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .gt-back-link:hover { color: #FCD34D; }
+  </style>
+</head>
+<body>
+  <main class="gt-otp-card">
+    <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom border-white border-opacity-10">
+      <img src="{% static 'images/greentrack-logo.png' %}" alt="{{ site_settings.academy_name }}" style="height: 50px; width: auto; border-radius: 12px; background: rgba(255,255,255,0.08); padding: 4px;">
+      <div>
+        <div class="small text-uppercase fw-bold" style="color: #E6A23C; letter-spacing: 0.1em; font-size: 0.7rem;">Kung-Fu &bull; Karate</div>
+        <div class="fw-bold text-white fs-5">{{ site_settings.academy_name }}</div>
+      </div>
+    </div>
+
+    <h1 class="gt-heading">Verify Email OTP</h1>
+    <p class="small mb-4" style="color: rgba(255,255,255,0.68);">
+      Enter the 6-digit verification code sent to <strong class="text-white">{{ masked_email }}</strong>.
+    </p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert small rounded-3 py-2 border-0 mb-3" style="background: rgba(229, 30, 42, 0.22); color: #FECACA;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-4">
+        <label for="{{ form.otp.id_for_label }}" class="gt-label">6-Digit OTP Code</label>
+        {{ form.otp }}
+      </div>
+      <button type="submit" class="gt-submit-btn">
+        Verify &amp; Sign In <i class="bi bi-shield-check ms-1"></i>
+      </button>
+    </form>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-white border-opacity-10">
+      <a href="{% url 'academy_panel:login' %}" class="gt-back-link">
+        <i class="bi bi-arrow-left"></i> Back to Sign In
+      </a>
+      <form method="post" class="m-0">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resend">
+        <button
+          type="submit"
+          id="gtResendOtpBtn"
+          class="btn btn-link p-0 gt-back-link"
+          data-remaining="{{ resend_remaining|default:0 }}"
+          {% if resend_remaining > 0 %}disabled{% endif %}
+        >
+          <i class="bi bi-arrow-repeat"></i>
+          <span id="gtResendOtpLabel">
+            {% if resend_remaining > 0 %}Resend OTP in {{ resend_remaining }}s{% else %}Resend OTP{% endif %}
+          </span>
+        </button>
+      </form>
+    </div>
+  </main>
+  <script>
+    (function () {
+      const btn = document.getElementById('gtResendOtpBtn');
+      const label = document.getElementById('gtResendOtpLabel');
+      if (!btn || !label) return;
+      let remaining = parseInt(btn.dataset.remaining || '0', 10);
+      if (remaining <= 0) return;
+
+      btn.disabled = true;
+      btn.style.opacity = '0.55';
+      btn.style.cursor = 'not-allowed';
+
+      const timer = setInterval(function () {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.style.opacity = '';
+          btn.style.cursor = '';
+          label.textContent = 'Resend OTP';
+        } else {
+          label.textContent = 'Resend OTP in ' + remaining + 's';
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

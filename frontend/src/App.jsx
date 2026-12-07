@@ -961,7 +961,7 @@ function Home({ data }) {
 
             <div className="gt-founder-editorial-right">
               <img
-                src="/static/images/founder-kyoshi-nazar.png?v=20261203a"
+                src="/static/images/founder-kyoshi-nazar.png?v=20261207a"
                 alt="Kyoshi Nazar Master"
                 className="gt-founder-editorial-portrait"
               />
@@ -982,28 +982,36 @@ function Home({ data }) {
           </div>
           <div className="gt-founder-dock-blur">
             <div className="gt-founder-blur-item">
-              <span className="gt-blur-dot" />
+              <span className="gt-blur-icon" aria-hidden="true">
+                <img src="/static/images/icon-yinyang.png" alt="" />
+              </span>
               <div>
                 <strong>8th Dan Black Belt</strong>
                 <span>Karate Grandmaster &amp; AIMMA Core</span>
               </div>
             </div>
             <div className="gt-founder-blur-item">
-              <span className="gt-blur-dot" />
+              <span className="gt-blur-icon" aria-hidden="true">
+                <img src="/static/images/icon-salute.png" alt="" />
+              </span>
               <div>
                 <strong>Chief Kung-Fu Master</strong>
                 <span>Kerala &bull; 40+ Years Mastery</span>
               </div>
             </div>
             <div className="gt-founder-blur-item">
-              <span className="gt-blur-dot" />
+              <span className="gt-blur-icon" aria-hidden="true">
+                <img src="/static/images/icon-ayurveda.png" alt="" />
+              </span>
               <div>
                 <strong>Ayurveda &amp; Marma</strong>
                 <span>Holistic Wellness &amp; Healing</span>
               </div>
             </div>
             <div className="gt-founder-blur-item">
-              <span className="gt-blur-dot" />
+              <span className="gt-blur-icon" aria-hidden="true">
+                <img src="/static/images/icon-humanitarian.png" alt="" />
+              </span>
               <div>
                 <strong>Humanitarian Service</strong>
                 <span>Books, Umbrellas &amp; Community Aid</span>
@@ -1080,22 +1088,7 @@ function Home({ data }) {
             <SectionHead kicker="AWARDS & RECOGNITION" title="Academy Achievements" link="/achievements" linkText="All Achievements" />
             <div className="card-grid">
               {topAchievements.map((a) => (
-                <article className="course-card" key={`${a.title}-${a.date}`}>
-                  {a.image && (
-                    <div className="course-image-wrap">
-                      <img className="course-image" src={a.image} alt={a.title} />
-                      <span className="gt-badge-discipline">{a.award}</span>
-                    </div>
-                  )}
-                  <div className="course-body">
-                    <div className="course-meta">
-                      <span>{new Date(a.date).getFullYear()}</span>
-                      <span>{a.event}</span>
-                    </div>
-                    <h3>{a.title}</h3>
-                    <p>{a.description}</p>
-                  </div>
-                </article>
+                <AchievementCard key={`${a.title}-${a.date}`} achievement={a} />
               ))}
             </div>
           </div>
@@ -1237,6 +1230,27 @@ function CourseCard({ course }) {
   );
 }
 
+function AchievementCard({ achievement }) {
+  return (
+    <article className="course-card">
+      {achievement.image && (
+        <div className="course-image-wrap">
+          <img className="course-image" src={achievement.image} alt={achievement.title} />
+          <span className="gt-badge-discipline">{achievement.award}</span>
+        </div>
+      )}
+      <div className="course-body">
+        <div className="course-meta">
+          <span>{new Date(achievement.date).getFullYear()}</span>
+          <span>{achievement.event}</span>
+        </div>
+        <h3>{achievement.title}</h3>
+        <p>{achievement.description}</p>
+      </div>
+    </article>
+  );
+}
+
 function Courses({ data }) {
   const [term, setTerm] = useState('');
   const filtered = data.courses.filter((c) => `${c.name} ${c.discipline} ${c.age_group}`.toLowerCase().includes(term.toLowerCase()));
@@ -1303,20 +1317,49 @@ function CourseDetail({ data }) {
 }
 
 function About({ data }) {
+  const courses = data.courses || [];
+  const instructors = data.instructors || [];
+  const achievements = data.achievements || [];
+  const openingHours = data.settings?.opening_hours || 'Mon–Sat: 6:00 PM – 9:00 PM';
+
   return (
     <>
-      <PageIntro kicker="OUR DOJO" title="Tradition with a purpose." text="A welcoming place to learn, grow and find your own strength." />
+      <PageIntro
+        kicker="OUR DOJO • EST. 2003 • KOZHIKODE"
+        title={data.settings?.academy_name || 'Green Track Martial Arts Academy'}
+        text="Founded by Kyoshi Nazar Master (8th Dan Black Belt) — uniting Karate, Kung-Fu, Boxing, Self-Defense, discipline, and community values across Kerala."
+      />
+
       <section className="gt-section">
         <div className="wrap two-column">
           <div>
-            <p className="eyebrow">OUR STORY</p>
-            <p className="body-copy">{data.settings?.story}</p>
-            <h2>How we train</h2>
-            <p className="body-copy">{data.settings?.philosophy}</p>
+            <p className="eyebrow">FOUNDER &amp; ACADEMY HERITAGE</p>
+            <h2>Founded by Kyoshi Nazar Master</h2>
+            <p className="body-copy">
+              Established in 2003 in Kozhikode, Green Track Martial Arts Academy carries forward the legacy of{' '}
+              <strong>Kyoshi Nazar Master</strong> (8th Dan Black Belt in Karate, Chief Kung-Fu Master of Kerala,
+              AIMMA Core Member, and Ayurveda &amp; Marma practitioner) under the leadership of Director &amp; Chief
+              Instructor <strong>Rasheed Master</strong>.
+            </p>
+            {data.settings?.story && <p className="body-copy">{data.settings.story}</p>}
+
+            <h2 style={{ marginTop: '1.75rem' }}>Academic Philosophy &amp; Training</h2>
+            <p className="body-copy">
+              {data.settings?.philosophy ||
+                'Every student progresses through structured WKF-aligned Kyu and Dan belt gradings built around discipline, fitness, practical self-defense, and respect.'}
+            </p>
+
+            <div className="gt-legacy-pills" style={{ marginTop: '1.25rem' }}>
+              <span>Est. 2003 &bull; 20+ Years</span>
+              <span>4 Core Disciplines</span>
+              <span>{ACTIVE_BRANCHES.length} Kozhikode Branches</span>
+              <span>Separate Women&apos;s &amp; Kids Batches</span>
+            </div>
           </div>
+
           <div className="coach-list">
-            <p className="eyebrow">THE COACHING TEAM</p>
-            {data.instructors.map((i) => (
+            <p className="eyebrow">TRAINERS &amp; COACHING TEAM</p>
+            {instructors.map((i) => (
               <article className="coach" key={i.name}>
                 {i.photo && <img src={i.photo} alt={i.name} />}
                 <div>
@@ -1330,6 +1373,54 @@ function About({ data }) {
           </div>
         </div>
       </section>
+
+      <section className="gt-section gt-section-light">
+        <div className="wrap">
+          <SectionHead kicker="TRAINING CENTERS" title="Our Kozhikode Branches" link="/contact" linkText="Contact &amp; Directions" />
+          <div className="card-grid">
+            {ACTIVE_BRANCHES.map((b) => (
+              <article className="course-card" key={b.name}>
+                <div className="course-body">
+                  <div className="course-meta">
+                    <span>{openingHours}</span>
+                    <span>{b.inCharge}</span>
+                  </div>
+                  <h3>{b.name}</h3>
+                  <p style={{ fontWeight: 600, color: '#14243A' }}>{b.address}</p>
+                  <div className="course-foot">
+                    <span>Tel: {b.phone}</span>
+                    <a href={b.mapUrl} target="_blank" rel="noreferrer">Directions <b>&rarr;</b></a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {courses.length > 0 && (
+        <section className="gt-section">
+          <div className="wrap">
+            <SectionHead kicker="ACADEMIC CURRICULUM" title="Courses We Provide" link="/courses" linkText="Full Syllabus &amp; Fees" />
+            <div className="card-grid">
+              {courses.map((c) => <CourseCard key={c.id || c.slug} course={c} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {achievements.length > 0 && (
+        <section className="gt-section gt-section-light">
+          <div className="wrap">
+            <SectionHead kicker="HONORS & MEDALS" title="Academy Achievements" link="/achievements" linkText="All Achievements" />
+            <div className="card-grid">
+              {achievements.map((a) => (
+                <AchievementCard key={`${a.title}-${a.date}`} achievement={a} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -1686,7 +1777,7 @@ function Footer({ data }) {
     <footer className="gt-footer-integrated">
       <div className="gt-footer-silhouette-stage">
         <img
-          src="/static/images/footer-silhouette-hq.png?v=20261201g"
+          src="/static/images/footer-silhouette-hq.png?v=20261205a"
           alt=""
           aria-hidden="true"
           className="gt-footer-silhouette-img"

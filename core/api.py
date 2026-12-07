@@ -7,6 +7,7 @@ PUBLIC_API_CACHE_KEY = "public_api_payload_v1"
 PUBLIC_API_CACHE_TTL = 300
 from admissions.forms import AdmissionApplicationForm
 from core.forms import GeneralEnquiryForm
+from core.notifications import send_application_notification, send_enquiry_notification
 
 from achievements.models import Achievement
 from core.models import SiteSettings, Banner, UpcomingEvent
@@ -113,6 +114,7 @@ def submit_application(request):
             errors = " ".join(f"{label}: {', '.join(messages)}" for label, messages in form.errors.items())
             return JsonResponse({"error": errors}, status=400)
         application = form.save()
+        send_application_notification(application)
         return JsonResponse({"reference": application.reference}, status=201)
     except (JSONDecodeError, TypeError):
         return JsonResponse({"error": "Please provide valid application details."}, status=400)
@@ -127,7 +129,8 @@ def submit_enquiry(request):
         if not form.is_valid():
             errors = " ".join(f"{label}: {', '.join(messages)}" for label, messages in form.errors.items())
             return JsonResponse({"error": errors}, status=400)
-        form.save()
+        enquiry = form.save()
+        send_enquiry_notification(enquiry)
         return JsonResponse({"ok": True}, status=201)
     except (JSONDecodeError, TypeError, AttributeError):
         return JsonResponse({"error": "Please provide valid enquiry details."}, status=400)
