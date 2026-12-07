@@ -80,10 +80,18 @@ def staff_login_view(request):
                 next_url = raw_next if url_has_allowed_host_and_scheme(
                     raw_next, allowed_hosts={request.get_host()}, require_https=request.is_secure()
                 ) else 'academy_panel:overview'
+                if not getattr(settings, 'ADMIN_OTP_ENABLED', True):
+                    login(request, user)
+                    send_login_alert_email(
+                        user.username,
+                        _client_ip(request),
+                        request.META.get('HTTP_USER_AGENT', ''),
+                    )
+                    return redirect(next_url)
                 try:
                     _issue_admin_otp(request, user, next_url)
                 except Exception:
-                    messages.error(request, 'Unable to send OTP email right now. Please check SMTP configuration.')
+                    messages.error(request, 'Unable to send OTP email right now (SMTP blocked or unreachable).')
                     return render(request, 'dashboard/login.html', {'form': form}, status=503)
                 return redirect('academy_panel:verify_otp')
             cache.set(rate_key, (cache.get(rate_key) or 0) + 1, 300)

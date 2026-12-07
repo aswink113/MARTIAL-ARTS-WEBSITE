@@ -1,5 +1,7 @@
+import json
 import logging
 import threading
+import urllib.request
 from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
@@ -8,16 +10,48 @@ from django.utils.html import escape
 logger = logging.getLogger(__name__)
 
 
+def _send_via_resend(subject, body, html_body, recipient_list):
+    api_key = getattr(settings, 'RESEND_API_KEY', '')
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'onboarding@resend.dev')
+    payload = {
+        'from': from_email,
+        'to': recipient_list,
+        'subject': subject,
+        'text': body,
+    }
+    if html_body:
+        payload['html'] = html_body
+    req = urllib.request.Request(
+        'https://api.resend.com/emails',
+        data=json.dumps(payload).encode('utf-8'),
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+            'User-Agent': 'GreenTrack/1.0',
+        },
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        return resp.status
+
+
+def _send_sync(subject, body, html_body, recipient_list):
+    if getattr(settings, 'RESEND_API_KEY', ''):
+        _send_via_resend(subject, body, html_body, recipient_list)
+        return
+    send_mail(
+        subject=subject,
+        message=body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=recipient_list,
+        html_message=html_body,
+        fail_silently=False,
+    )
+
+
 def _deliver(subject, body, html_body, recipient_list):
     try:
-        send_mail(
-            subject=subject,
-            message=body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=recipient_list,
-            html_message=html_body,
-            fail_silently=False,
-        )
+        _send_sync(subject, body, html_body, recipient_list)
     except Exception:
         logger.exception("Failed to send notification email: %s", subject)
 
@@ -33,14 +67,7 @@ def send_notification_email(subject, body, html_body=None, *, async_send=True):
     if async_send:
         threading.Thread(target=_deliver, args=(subject, body_with_notice, html_body, recipients), daemon=True).start()
         return True
-    send_mail(
-        subject=subject,
-        message=body_with_notice,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=recipients,
-        html_message=html_body,
-        fail_silently=False,
-    )
+    _send_sync(subject, body_with_notice, html_body, recipients)
     return True
 
 
