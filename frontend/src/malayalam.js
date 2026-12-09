@@ -10,6 +10,7 @@ export function markMalayalamNodes(root = document) {
 
   root.querySelectorAll(TEXT_TARGETS).forEach((el) => {
     if (el.closest('[data-no-ml-scan]')) return;
+    if (el.classList.contains('is-ml') && el.lang === 'ml') return;
     const directText = Array.from(el.childNodes)
       .filter((node) => node.nodeType === Node.TEXT_NODE)
       .map((node) => node.textContent || '')
@@ -30,10 +31,16 @@ export function markMalayalamNodes(root = document) {
 
 export function observeMalayalam(root = document.body) {
   if (!root) return () => {};
-  markMalayalamNodes(root);
+  let timer = 0;
+  const run = () => markMalayalamNodes(root);
+  run();
   const observer = new MutationObserver(() => {
-    markMalayalamNodes(root);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(run, 120);
   });
   observer.observe(root, { childList: true, subtree: true, characterData: true });
-  return () => observer.disconnect();
+  return () => {
+    window.clearTimeout(timer);
+    observer.disconnect();
+  };
 }

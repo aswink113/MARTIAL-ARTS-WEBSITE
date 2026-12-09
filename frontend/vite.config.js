@@ -16,5 +16,17 @@ export default defineConfig({
     outDir: resolve(frontendDir, '../static/react'),
     emptyOutDir: true,
     assetsDir: 'assets',
+    cssCodeSplit: true,
+    modulePreload: { polyfill: false },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('react-router')) return 'router';
+          if (id.includes('react-dom') || id.includes('/react/')) return 'react';
+          return 'vendor';
+        },
+      },
+    },
   },
 });

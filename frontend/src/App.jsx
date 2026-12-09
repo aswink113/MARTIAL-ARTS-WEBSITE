@@ -50,7 +50,7 @@ function App() {
   useEffect(() => {
     const stop = observeMalayalam(document.getElementById('root') || document.body);
     return stop;
-  }, [location.pathname, data]);
+  }, [location.pathname]);
 
   useEffect(() => {
     fetch('/api/public/', { credentials: 'same-origin' })
@@ -210,7 +210,17 @@ function Site({ data }) {
         <nav className={`nav wrap ${isHome ? 'gt-navbar-hero' : 'gt-navbar-inner'}`} aria-label="Main navigation">
           <Link className="brand" to="/" aria-label={brandLabel}>
             <span className="brand-logo-spin" aria-hidden="true">
-              <img src="/static/images/greentrack-logo.png" alt="" />
+              <img
+                src="/static/images/greentrack-logo.webp?v=20260309a"
+                alt=""
+                width="48"
+                height="48"
+                decoding="async"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/static/images/greentrack-logo.png?v=20260309a';
+                }}
+              />
             </span>
             <span className="brand-name" aria-hidden="true" key={brandPulse}>
               {brandLabel.split('').map((char, idx) => (
@@ -354,11 +364,18 @@ function Hero({ data }) {
   const settings = data.settings || {};
   return (
     <section className="gt-hero">
-      <img
-        src="/static/images/hero-dojo-bg.jpg?v=20261127l"
-        alt={`${settings.academy_name || 'Greentrack'} — Traditional Dojo`}
-        className="gt-hero-bg"
-      />
+      <picture>
+        <source srcSet="/static/images/hero-dojo-bg.webp?v=20260309a" type="image/webp" />
+        <img
+          src="/static/images/hero-dojo-bg.jpg?v=20260309a"
+          alt={`${settings.academy_name || 'Greentrack'} — Traditional Dojo`}
+          className="gt-hero-bg"
+          width="1920"
+          height="1080"
+          fetchPriority="high"
+          decoding="async"
+        />
+      </picture>
       <div className="gt-hero-overlay" />
 
       <div className="gt-wind-layer" aria-hidden="true">
@@ -406,11 +423,18 @@ function Hero({ data }) {
       </div>
 
       <div className="gt-hero-samurai-wrap" aria-hidden="true">
-        <img
-          src="/static/images/hero-sensei-kick.png?v=20261201a"
-          alt=""
-          className="gt-hero-samurai"
-        />
+        <picture>
+          <source srcSet="/static/images/hero-sensei-kick.webp?v=20260309a" type="image/webp" />
+          <img
+            src="/static/images/hero-sensei-kick.png?v=20260309a"
+            alt=""
+            className="gt-hero-samurai"
+            width="1100"
+            height="737"
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
       </div>
 
       <div className="gt-hero-proof-strip">
@@ -592,7 +616,7 @@ function ScrollDisciplineStory({ courses }) {
                       aria-hidden={!isActive}
                     >
                       {item.course?.image && (
-                        <img src={item.course.image} alt={item.big} className="gt-scroll-visual-img" />
+                        <img src={item.course.image} alt={item.big} className="gt-scroll-visual-img" loading="lazy" decoding="async" />
                       )}
                       <div className="gt-scroll-visual-overlay" />
                       <div className="gt-scroll-visual-body">
@@ -885,7 +909,7 @@ function BranchesAndBatchesSection({ instructors = [], branches = ACTIVE_BRANCHE
                   >
                     <div className="gt-instructor-photo-wrap">
                       {inst.photo ? (
-                        <img src={inst.photo} alt={inst.name} className="gt-instructor-photo" />
+                        <img src={inst.photo} alt={inst.name} className="gt-instructor-photo" loading="lazy" decoding="async" />
                       ) : (
                         <div className="gt-instructor-photo-placeholder">
                           <span className="gt-instructor-initials">{initials}</span>
@@ -1280,7 +1304,7 @@ function Home({ data }) {
                   <article className="gt-event-card" key={ev.id || ev.title}>
                     {ev.image ? (
                       <div className="gt-event-media">
-                        <img src={ev.image} alt={ev.title} />
+                        <img src={ev.image} alt={ev.title} loading="lazy" decoding="async" />
                         {ev.category && <span className="gt-badge-discipline">{ev.category}</span>}
                       </div>
                     ) : (
@@ -1484,7 +1508,7 @@ function CourseCard({ course }) {
       <Link className="gt-program-card-link" to={`/courses/${course.slug}`} aria-label={`Explore ${course.name}`}>
         <div className="gt-program-media">
           {course.image ? (
-            <img src={course.image} alt="" />
+            <img src={course.image} alt="" loading="lazy" decoding="async" />
           ) : (
             <div className="gt-program-media-empty" aria-hidden="true">GT</div>
           )}
@@ -1516,7 +1540,7 @@ function AchievementCard({ achievement }) {
     <article className="gt-honor-card gt-achievement-card">
       <div className="gt-honor-media">
         {achievement.image ? (
-          <img src={achievement.image} alt={achievement.title} />
+          <img src={achievement.image} alt={achievement.title} loading="lazy" decoding="async" />
         ) : (
           <div className="gt-honor-media-empty" aria-hidden="true">GT</div>
         )}
@@ -1618,18 +1642,23 @@ function About({ data }) {
     <>
       <section className="gt-about-hero" aria-labelledby="gt-about-hero-title">
         <div className="gt-about-hero-bg" aria-hidden="true">
-          <img
-            src="/static/images/hero-dojo-bg.jpg?v=20261127l"
-            alt=""
-            className="gt-about-hero-bg-img"
-          />
+          <picture>
+            <source srcSet="/static/images/hero-dojo-bg.webp?v=20260309a" type="image/webp" />
+            <img
+              src="/static/images/hero-dojo-bg.jpg?v=20260309a"
+              alt=""
+              className="gt-about-hero-bg-img"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
           <div className="gt-about-hero-scrim" />
         </div>
 
         <div className="wrap gt-about-hero-layout">
           <div className="gt-about-hero-portrait">
             <div className="gt-about-hero-portrait-frame">
-              <img src={aboutHeroImage} alt="Kyoshi Nazar Master" />
+              <img src={aboutHeroImage} alt="Kyoshi Nazar Master" loading="lazy" decoding="async" />
             </div>
             <p className="gt-about-hero-portrait-caption">
               <strong>Kyoshi Nazar Master</strong>
@@ -1799,7 +1828,7 @@ function About({ data }) {
 
           <div className="gt-about-team-frame">
             {teamImage ? (
-              <img src={teamImage} alt="Green Track coaching team" />
+              <img src={teamImage} alt="Green Track coaching team" loading="lazy" decoding="async" />
             ) : (
               <div className="gt-about-team-empty">
                 Upload a team photo from Our Team Photo in the admin panel.
@@ -1899,7 +1928,7 @@ function GalleryStrip({ items }) {
     <div className="gallery-grid">
       {items.map((item, i) => (
         <article className={`gallery-tile tile-${i}`} key={item.title + i}>
-          {item.image && <img src={item.image} alt={item.caption || item.title} />}
+          {item.image && <img src={item.image} alt={item.caption || item.title} loading="lazy" decoding="async" />}
           <div>
             <small>{item.category}</small>
             <h3>{item.title}</h3>
