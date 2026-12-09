@@ -30,22 +30,31 @@
         {% if form.founded_year.errors %}<div class="text-danger small mt-1">{{ form.founded_year.errors.0 }}</div>{% endif %}
       </div>
 
-      <!-- Row 2: 4 + 4 + 4 -->
+      <!-- Row 2: phone + email -->
       <div class="col-md-4">
         <label class="form-label small fw-bold" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
         {{ form.phone }}
         {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
       </div>
       <div class="col-md-4">
+        <label class="form-label small fw-bold" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-4"></div>
+
+      <!-- WhatsApp numbers (enquiry vs footer) -->
+      <div class="col-md-6">
         <label class="form-label small fw-bold" for="{{ form.whatsapp.id_for_label }}">{{ form.whatsapp.label }}</label>
         {{ form.whatsapp }}
         {% if form.whatsapp.help_text %}<div class="form-text small">{{ form.whatsapp.help_text }}</div>{% endif %}
         {% if form.whatsapp.errors %}<div class="text-danger small mt-1">{{ form.whatsapp.errors.0 }}</div>{% endif %}
       </div>
-      <div class="col-md-4">
-        <label class="form-label small fw-bold" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
-        {{ form.email }}
-        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="{{ form.footer_whatsapp.id_for_label }}">{{ form.footer_whatsapp.label }}</label>
+        {{ form.footer_whatsapp }}
+        {% if form.footer_whatsapp.help_text %}<div class="form-text small">{{ form.footer_whatsapp.help_text }}</div>{% endif %}
+        {% if form.footer_whatsapp.errors %}<div class="text-danger small mt-1">{{ form.footer_whatsapp.errors.0 }}</div>{% endif %}
       </div>
 
       <!-- Row 3: 8 + 4 -->

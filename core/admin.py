@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SiteSettings, Banner, GeneralEnquiry
+from .models import SiteSettings, Banner, GeneralEnquiry, MerchandiseItem
 
 
 @admin.register(SiteSettings)
@@ -19,3 +19,11 @@ class GeneralEnquiryAdmin(admin.ModelAdmin):
     list_display = ('name', 'subject', 'phone', 'status', 'submitted_at')
     list_filter = ('status',)
     search_fields = ('name', 'subject', 'phone', 'email')
+
+
+@admin.register(MerchandiseItem)
+class MerchandiseItemAdmin(admin.ModelAdmin):
+    list_display = ('name', 'category', 'sizes', 'price', 'sort_order', 'is_published', 'updated_at')
+    list_filter = ('category', 'is_published')
+    search_fields = ('name', 'description', 'sizes')
+    ordering = ('sort_order', 'category', 'name')

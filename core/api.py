@@ -3,14 +3,14 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-PUBLIC_API_CACHE_KEY = "public_api_payload_v3"
+PUBLIC_API_CACHE_KEY = "public_api_payload_v6"
 PUBLIC_API_CACHE_TTL = 300
 from admissions.forms import AdmissionApplicationForm
 from core.forms import GeneralEnquiryForm
 from core.notifications import send_application_notification, send_enquiry_notification
 
 from achievements.models import Achievement
-from core.models import SiteSettings, Banner, UpcomingEvent, Testimonial, AcademyBranch
+from core.models import SiteSettings, Banner, UpcomingEvent, Testimonial, AcademyBranch, MerchandiseItem
 from courses.models import Course, Instructor
 from gallery.models import GalleryItem, GalleryCategory
 from timetable.models import ClassSession
@@ -52,6 +52,7 @@ def public_data(request):
                 "tagline": settings_obj.tagline,
                 "phone": settings_obj.phone,
                 "whatsapp": settings_obj.whatsapp,
+                "footer_whatsapp": getattr(settings_obj, "footer_whatsapp", "") or settings_obj.whatsapp,
                 "email": settings_obj.email,
                 "address": settings_obj.address,
                 "opening_hours": settings_obj.opening_hours,
@@ -148,6 +149,20 @@ def public_data(request):
                     "mapUrl": b.map_url,
                 }
                 for b in AcademyBranch.objects.filter(is_active=True)
+            ],
+            "merchandise": [
+                {
+                    "id": m.pk,
+                    "name": m.name,
+                    "category": m.category,
+                    "categoryLabel": m.get_category_display(),
+                    "description": m.description,
+                    "sizes": m.sizes,
+                    "image": _image_url(m.image),
+                    "price": str(m.price) if m.price is not None else "",
+                    "priceNote": m.price_note,
+                }
+                for m in MerchandiseItem.objects.filter(is_published=True)
             ],
         }
         cache.set(PUBLIC_API_CACHE_KEY, data, PUBLIC_API_CACHE_TTL)

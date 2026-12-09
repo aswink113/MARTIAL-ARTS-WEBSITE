@@ -20,7 +20,15 @@ class SiteSettings(models.Model):
     whatsapp = models.CharField(
         max_length=40,
         default='919876543210',
-        help_text='Digits with country code, no + or spaces (used for WhatsApp click-to-chat).',
+        verbose_name='WhatsApp enquiry number',
+        help_text='Digits with country code, no + or spaces. Used for floating chat, shop, admission, and “WhatsApp Enquiry” buttons.',
+    )
+    footer_whatsapp = models.CharField(
+        max_length=40,
+        blank=True,
+        default='',
+        verbose_name='Footer WhatsApp number',
+        help_text='Digits with country code, no + or spaces. Shown/linked in the website footer. Leave blank to reuse the enquiry number.',
     )
     email = models.EmailField(default='admissions@greentrackmartialarts.in')
     address = models.TextField(
@@ -305,6 +313,63 @@ class Testimonial(models.Model):
 
     def __str__(self):
         return f'{self.name} — {self.focus or "Testimonial"}'
+
+
+class MerchandiseItem(models.Model):
+    """Official academy gear and training equipment for WhatsApp purchase enquiries."""
+
+    CATEGORY_CHOICES = [
+        ('Academy T-Shirts', 'Academy T-Shirts'),
+        ('Jerseys', 'Jerseys'),
+        ('Uniforms (Gi)', 'Karate & Kung-Fu Uniforms (Gi)'),
+        ('Protective Guards', 'Protective Guards'),
+        ('Training Equipment', 'Training & Safety Equipment'),
+        ('Other', 'Other'),
+    ]
+
+    name = models.CharField(max_length=160)
+    category = models.CharField(max_length=60, choices=CATEGORY_CHOICES, default='Other')
+    description = models.TextField(
+        blank=True,
+        help_text='Specifications, materials, or usage notes.',
+    )
+    sizes = models.CharField(
+        max_length=160,
+        blank=True,
+        default='',
+        help_text='e.g. S, M, L, XL or Kids 120–160 / Adult Free Size',
+    )
+    image = models.ImageField(
+        upload_to='merchandise/',
+        blank=True,
+        null=True,
+        validators=[validate_safe_image],
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        help_text='Optional display price in INR. Leave blank to hide price.',
+    )
+    price_note = models.CharField(
+        max_length=120,
+        blank=True,
+        default='Price on WhatsApp enquiry',
+        help_text='Optional note when no fixed price is set. No online payment.',
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['sort_order', 'category', 'name']
+        verbose_name = 'Merchandise Item'
+        verbose_name_plural = 'Merchandise Items'
+
+    def __str__(self):
+        return f'{self.name} ({self.category})'
 
 
 class AcademyBranch(models.Model):

@@ -11,12 +11,13 @@ class CoreConfig(AppConfig):
         from django.db.models.signals import post_delete, post_save
 
         def invalidate_public_cache(**kwargs):
-            cache.delete("public_api_payload_v3")
+            cache.delete("public_api_payload_v6")
 
         from achievements.models import Achievement
         from core.models import (
             AcademyBranch,
             Banner,
+            MerchandiseItem,
             SiteSettings,
             Testimonial,
             UpcomingEvent,
@@ -30,6 +31,7 @@ class CoreConfig(AppConfig):
             Banner,
             UpcomingEvent,
             Testimonial,
+            MerchandiseItem,
             AcademyBranch,
             Course,
             Instructor,

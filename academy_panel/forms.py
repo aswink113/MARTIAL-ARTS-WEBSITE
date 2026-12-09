@@ -1,5 +1,5 @@
 from django import forms
-from core.models import SiteSettings, Banner, UpcomingEvent, Testimonial, AcademyBranch
+from core.models import SiteSettings, Banner, UpcomingEvent, Testimonial, AcademyBranch, MerchandiseItem
 from courses.models import Course, Instructor, AgeCategory
 from timetable.models import ClassSession
 from admissions.models import AdmissionApplication, ApplicationNote
@@ -176,7 +176,7 @@ class AcademyInfoForm(forms.ModelForm):
     class Meta:
         model = SiteSettings
         fields = [
-            'academy_name', 'tagline', 'phone', 'whatsapp', 'email', 'address',
+            'academy_name', 'tagline', 'phone', 'whatsapp', 'footer_whatsapp', 'email', 'address',
             'opening_hours', 'map_url', 'map_embed_url', 'instagram_url', 'facebook_url',
             'youtube_url', 'google_site_verification', 'founded_year', 'academy_story',
             'training_philosophy', 'footer_text', 'privacy_notice',
@@ -185,7 +185,14 @@ class AcademyInfoForm(forms.ModelForm):
             'academy_name': forms.TextInput(attrs={'class': 'form-control'}),
             'tagline': forms.TextInput(attrs={'class': 'form-control'}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
-            'whatsapp': forms.TextInput(attrs={'class': 'form-control'}),
+            'whatsapp': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. 919876543210',
+            }),
+            'footer_whatsapp': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. 919876543210 (footer only)',
+            }),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
             'opening_hours': forms.TextInput(attrs={'class': 'form-control'}),
@@ -369,6 +376,49 @@ class TestimonialForm(forms.ModelForm):
             'focus': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'e.g. Kids Karate',
+            }),
+            'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class MerchandiseItemForm(forms.ModelForm):
+    class Meta:
+        model = MerchandiseItem
+        fields = [
+            'name', 'category', 'description', 'sizes', 'image',
+            'price', 'price_note', 'sort_order', 'is_published',
+        ]
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. Academy Training T-Shirt',
+            }),
+            'category': forms.Select(attrs={'class': 'form-select'}),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Specifications, fabric, features…',
+            }),
+            'sizes': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. S, M, L, XL (comma-separated for size picker)',
+            }),
+            'image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'data-crop-preset': '1',
+                'data-crop-label': 'Product Photo (1:1)',
+            }),
+            'price': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Optional: e.g. 499',
+                'step': '0.01',
+                'min': '0',
+            }),
+            'price_note': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Shown when price is blank',
             }),
             'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),

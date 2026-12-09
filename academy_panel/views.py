@@ -31,6 +31,7 @@ from .forms import (
     ApplicationNoteForm,
     UpcomingEventForm,
     TestimonialForm,
+    MerchandiseItemForm,
     AcademyBranchForm,
     TeamPhotoForm,
 )
@@ -40,6 +41,7 @@ from core.models import (
     GeneralEnquiry,
     UpcomingEvent,
     Testimonial,
+    MerchandiseItem,
     AcademyBranch,
 )
 from core.notifications import send_admin_otp_email, send_login_alert_email
@@ -339,6 +341,7 @@ def content_hub_view(request):
         'achievements_count': Achievement.objects.count(),
         'banners_count': Banner.objects.count(),
         'testimonials_count': Testimonial.objects.count(),
+        'merchandise_count': MerchandiseItem.objects.count(),
         'branches_count': AcademyBranch.objects.count(),
         'active_nav': 'content',
     })
@@ -622,6 +625,44 @@ def manage_events_view(request):
         'form': form,
         'editing': instance,
         'active_nav': 'events',
+    })
+
+
+@admin_panel_required
+def manage_merchandise_view(request):
+    """Add, edit, publish/unpublish, or delete academy merchandise & equipment."""
+    edit_id = request.GET.get('edit')
+    instance = get_object_or_404(MerchandiseItem, pk=edit_id) if edit_id and edit_id.isdigit() else None
+
+    if request.method == 'POST':
+        if request.POST.get('toggle_id'):
+            item = get_object_or_404(MerchandiseItem, pk=request.POST.get('toggle_id'))
+            item.is_published = not item.is_published
+            item.save()
+            messages.success(request, f'"{item.name}" status updated.')
+            return redirect('academy_panel:manage_merchandise')
+
+        if request.POST.get('delete_id'):
+            item = get_object_or_404(MerchandiseItem, pk=request.POST.get('delete_id'))
+            item.delete()
+            messages.success(request, 'Merchandise item deleted.')
+            return redirect('academy_panel:manage_merchandise')
+
+        post_id = request.POST.get('item_id')
+        target = get_object_or_404(MerchandiseItem, pk=post_id) if post_id else None
+        form = MerchandiseItemForm(request.POST, request.FILES, instance=target)
+        if form.is_valid():
+            saved = form.save()
+            messages.success(request, f'"{saved.name}" saved.')
+            return redirect('academy_panel:manage_merchandise')
+    else:
+        form = MerchandiseItemForm(instance=instance)
+
+    return render(request, 'dashboard/content/merchandise.html', {
+        'items': MerchandiseItem.objects.all(),
+        'form': form,
+        'editing': instance,
+        'active_nav': 'merchandise',
     })
 
 

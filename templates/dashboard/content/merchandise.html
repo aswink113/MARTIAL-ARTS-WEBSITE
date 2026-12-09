@@ -1,0 +1,137 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Merchandise — {{ site_settings.academy_name }}{% endblock %}
+{% block page_heading %}Academy Merchandise &amp; Equipment{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-0">Catalog Items ({{ items|length }})</h2>
+      <small class="text-muted">T-shirts, jerseys, Gi, protective guards, and training gear. Students order via WhatsApp enquiry — no online payment.</small>
+    </div>
+    {% if editing %}
+      <a href="{% url 'academy_panel:manage_merchandise' %}" class="btn btn-danger fw-bold">
+        <i class="bi bi-plus-lg me-1"></i>Add Item
+      </a>
+    {% else %}
+      <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#merchandiseFormModal">
+        <i class="bi bi-plus-lg me-1"></i>Add Item
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="row g-3">
+    {% for item in items %}
+      <div class="col-md-6 col-xl-4">
+        <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column">
+          {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-100 object-fit-cover" style="height: 175px;">
+          {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 175px;">
+              <i class="bi bi-bag fs-2"></i>
+            </div>
+          {% endif %}
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge bg-warning text-dark">{{ item.get_category_display }}</span>
+              <span class="badge {% if item.is_published %}bg-success-subtle text-success{% else %}bg-secondary{% endif %}">
+                {% if item.is_published %}Published{% else %}Hidden{% endif %}
+              </span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">{{ item.name }}</h3>
+            {% if item.sizes %}
+              <div class="small text-muted mb-1"><i class="bi bi-rulers me-1"></i>{{ item.sizes }}</div>
+            {% endif %}
+            {% if item.price is not None %}
+              <div class="small fw-semibold mb-1">₹{{ item.price }}</div>
+            {% elif item.price_note %}
+              <div class="small text-muted mb-2">{{ item.price_note }}</div>
+            {% endif %}
+            {% if item.description %}
+              <p class="small text-muted mb-3 flex-grow-1">{{ item.description|truncatechars:120 }}</p>
+            {% else %}
+              <div class="flex-grow-1"></div>
+            {% endif %}
+            <div class="d-flex justify-content-between gap-1 pt-2 border-top">
+              <div class="d-flex gap-1">
+                <a href="?edit={{ item.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="toggle_id" value="{{ item.pk }}">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    {% if item.is_published %}Hide{% else %}Publish{% endif %}
+                  </button>
+                </form>
+              </div>
+              <form method="post" onsubmit="return confirm('Delete this item?');">
+                {% csrf_token %}
+                <input type="hidden" name="delete_id" value="{{ item.pk }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="text-center text-muted py-5">No merchandise added yet. Click <strong>Add Item</strong> to create one.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="modal fade" id="merchandiseFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">{% if editing %}Edit Item: {{ editing.name }}{% else %}Add Merchandise Item{% endif %}</h5>
+        {% if editing %}
+          <a href="{% url 'academy_panel:manage_merchandise' %}" class="btn-close" aria-label="Close"></a>
+        {% else %}
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        {% endif %}
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        <div class="modal-body">
+          {% csrf_token %}
+          {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'name' or field.name == 'description' or field.name == 'image' %}col-12{% else %}col-md-6{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  <div class="form-check mt-2">
+                    {{ field }}
+                    <label class="form-check-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  </div>
+                {% else %}
+                  <label class="form-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          {% if editing %}
+            <a href="{% url 'academy_panel:manage_merchandise' %}" class="btn btn-outline-secondary">Cancel</a>
+          {% else %}
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          {% endif %}
+          <button type="submit" class="btn btn-danger fw-bold px-4">{% if editing %}Update Item{% else %}Save Item{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if editing or form.errors %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('merchandiseFormModal');
+    if (el && typeof bootstrap !== 'undefined') new bootstrap.Modal(el).show();
+  });
+</script>
+{% endif %}
+{% endblock %}

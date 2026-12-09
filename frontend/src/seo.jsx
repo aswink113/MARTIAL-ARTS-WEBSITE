@@ -27,6 +27,11 @@ const PAGE_SEO = {
     description:
       'Competition medals, belts and student achievements from GreenTrack Martial Arts Academy, Kozhikode.',
   },
+  '/shop': {
+    title: 'Academy Merchandise & Training Gear | GreenTrack',
+    description:
+      'Browse GreenTrack academy T-shirts, Gi, protective guards and training equipment. WhatsApp purchase enquiry — Kozhikode.',
+  },
   '/timetable': {
     title: 'Class Timetable | GreenTrack Martial Arts Kozhikode',
     description:

@@ -49,6 +49,13 @@
   </div>
   <div class="col-md-6 col-lg-4">
     <div class="portal-card p-4 h-100">
+      <h3 class="h5 fw-bold"><i class="bi bi-bag text-danger me-2"></i>Merchandise ({{ merchandise_count }})</h3>
+      <p class="small text-muted">Add academy T-shirts, Gi, protective guards, and training gear with WhatsApp order enquiry.</p>
+      <a href="{% url 'academy_panel:manage_merchandise' %}" class="btn btn-dark btn-sm">Edit Merchandise</a>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-4">
+    <div class="portal-card p-4 h-100">
       <h3 class="h5 fw-bold"><i class="bi bi-geo-alt text-danger me-2"></i>Branch Details ({{ branches_count }})</h3>
       <p class="small text-muted">Update Kozhikode branch names, addresses, phones, and Google Maps links.</p>
       <a href="{% url 'academy_panel:manage_branches' %}" class="btn btn-dark btn-sm">Edit Branches</a>

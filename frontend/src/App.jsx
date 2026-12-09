@@ -16,6 +16,7 @@ const CourseDetail = lazy(() => import('./pages/CourseDetail'));
 const About = lazy(() => import('./pages/About'));
 const Gallery = lazy(() => import('./pages/Gallery'));
 const Achievements = lazy(() => import('./pages/Achievements'));
+const Shop = lazy(() => import('./pages/Shop'));
 const Timetable = lazy(() => import('./pages/Timetable'));
 const Admission = lazy(() => import('./pages/Admission'));
 const Contact = lazy(() => import('./pages/Contact'));
@@ -27,12 +28,13 @@ const navItems = [
   ['About Us', '/about'],
   ['Gallery', '/gallery'],
   ['Achievements', '/achievements'],
+  ['Shop', '/shop'],
   ['Timetable', '/timetable'],
   ['Admission', '/admission'],
   ['Contact', '/contact'],
 ];
 
-const PUBLIC_CACHE_KEY = 'gt_public_cache_v1';
+const PUBLIC_CACHE_KEY = 'gt_public_cache_v4';
 
 function readCachedPublicData() {
   try {
@@ -309,6 +311,7 @@ function Site({ data }) {
             <Route path="/about" element={<About data={data} />} />
             <Route path="/gallery" element={<Gallery data={data} />} />
             <Route path="/achievements" element={<Achievements data={data} />} />
+            <Route path="/shop" element={<Shop data={data} />} />
             <Route path="/timetable" element={<Timetable data={data} />} />
             <Route path="/admission" element={<Admission data={data} />} />
             <Route path="/contact" element={<Contact data={data} />} />
@@ -1245,6 +1248,86 @@ function Home({ data }) {
         </section>
       )}
 
+      <section className="gt-section gt-section-dark gt-legacy-impact">
+        <div className="wrap">
+          <div className="gt-legacy-impact-head">
+            <p className="eyebrow">LEGACY &amp; IMPACT</p>
+            <h2>Growth, competition, and community.</h2>
+            <p>
+              From a 2003 founding vision to today&apos;s Kozhikode dojos — milestones that shaped Green Track,
+              and the service that continues in the founder&apos;s name.
+            </p>
+          </div>
+
+          <div className="gt-legacy-impact-grid">
+            <article className="gt-legacy-impact-block">
+              <h3>Growth &amp; Restructuring</h3>
+              <p>
+                Founded in <strong>2003</strong>, the academy grew to about <strong>8 branches</strong> at its peak
+                before restructuring after the Founder&apos;s passing.
+              </p>
+              <ul>
+                <li>
+                  <span>Past milestone</span>
+                  Peak network of ~8 branches across the region
+                </li>
+                <li>
+                  <span>Today</span>
+                  3 active Kozhikode branches — Areekkad, Thiruvannur &amp; Marad
+                </li>
+                <li>
+                  <span>Future plan</span>
+                  3+ new branches planned for expansion
+                </li>
+              </ul>
+            </article>
+
+            <article className="gt-legacy-impact-block">
+              <h3>Competition Milestones</h3>
+              <ul className="gt-legacy-milestones">
+                <li>National Championship — 2017</li>
+                <li>International Karate Championship — 2018</li>
+                <li>Academy Book of Records</li>
+                <li>Individual &amp; Team Record Holders</li>
+                <li>Regular camps &amp; seminars</li>
+              </ul>
+            </article>
+
+            <article className="gt-legacy-impact-block">
+              <h3>Medal Tally &amp; Reach</h3>
+              <div className="gt-legacy-medal-row">
+                <div>
+                  <strong>20+</strong>
+                  <span>Gold</span>
+                </div>
+                <div>
+                  <strong>35+</strong>
+                  <span>Silver</span>
+                </div>
+                <div>
+                  <strong>60+</strong>
+                  <span>Bronze</span>
+                </div>
+              </div>
+              <ul>
+                <li>100+ active junior students</li>
+                <li>Karate programs running in 10+ schools</li>
+              </ul>
+            </article>
+
+            <article className="gt-legacy-impact-block">
+              <h3>Community Service</h3>
+              <p className="gt-legacy-service-kicker">Founder&apos;s Legacy</p>
+              <ul>
+                <li>Books and umbrellas distributed to students</li>
+                <li>Sponsorships &amp; donations for football tournaments</li>
+                <li>Financial aid for underprivileged students and families</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <BranchesAndBatchesSection
         instructors={data.instructors || []}
         branches={resolveBranches(data)}
@@ -1257,6 +1340,31 @@ function Home({ data }) {
             <div className="gt-honor-grid">
               {topAchievements.map((a) => (
                 <AchievementCard key={`${a.title}-${a.date}`} achievement={a} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(data.merchandise || []).length > 0 && (
+        <section className="gt-section gt-section-dark gt-shop-home">
+          <div className="wrap">
+            <SectionHead title="Academy gear & equipment." link="/shop" linkText="Browse the shop" />
+            <div className="gt-shop-home-grid">
+              {(data.merchandise || []).slice(0, 4).map((item) => (
+                <Link className="gt-shop-home-card" to="/shop" key={item.id || item.name}>
+                  <div className="gt-shop-home-media">
+                    {item.image ? (
+                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+                    ) : (
+                      <div className="gt-shop-media-fallback" aria-hidden="true"><span>Gear</span></div>
+                    )}
+                  </div>
+                  <div>
+                    <p>{item.categoryLabel || item.category}</p>
+                    <h3>{item.name}</h3>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -1479,8 +1587,17 @@ function Footer({ data }) {
     const raw = (s.youtube_url || '').replace(/\/+$/, '').split('/').pop();
     return raw && raw !== 'youtube.com' ? raw : 'Greentrack Martial Arts';
   })();
-  const wpDisplay = s.phone || (s.whatsapp ? `+${s.whatsapp}` : '+91 98765 43210');
-  const wpHref = `https://wa.me/${s.whatsapp || '919876543210'}?text=Hello%20Greentrack%20Martial%20Arts`;
+  const enquiryWhatsapp = s.whatsapp || '919876543210';
+  const footerWhatsapp = s.footer_whatsapp || enquiryWhatsapp;
+  const formatWaDisplay = (digits) => {
+    const raw = String(digits || '').replace(/\D/g, '');
+    if (!raw) return '+91 98765 43210';
+    if (raw.length === 12 && raw.startsWith('91')) return `+91 ${raw.slice(2, 7)} ${raw.slice(7)}`;
+    return `+${raw}`;
+  };
+  const wpDisplay = formatWaDisplay(footerWhatsapp);
+  const wpHref = `https://wa.me/${footerWhatsapp}?text=Hello%20Greentrack%20Martial%20Arts`;
+  const footerCtaHref = `https://wa.me/${enquiryWhatsapp}?text=Hello%20Greentrack%20Martial%20Arts`;
   const mailDisplay = s.email || 'admissions@greentrackmartialarts.in';
 
   return (
@@ -1504,10 +1621,10 @@ function Footer({ data }) {
                 <span>Apply Online</span>
                 <span className="btn-arrow">&rarr;</span>
               </Link>
-              {s.whatsapp && (
+              {enquiryWhatsapp && (
                 <a
                   className="gt-footer-cta-wa"
-                  href={wpHref}
+                  href={footerCtaHref}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -59,7 +59,7 @@ class GreentrackWebsiteTests(TestCase):
         )
 
     def test_public_spa_and_api_render_200(self):
-        for path in ['/', '/courses', '/about', '/gallery', '/achievements', '/timetable', '/admission', '/contact']:
+        for path in ['/', '/courses', '/about', '/gallery', '/achievements', '/shop', '/timetable', '/admission', '/contact']:
             res = self.client.get(path)
             self.assertEqual(res.status_code, 200, f'Failed SPA route: {path}')
 
