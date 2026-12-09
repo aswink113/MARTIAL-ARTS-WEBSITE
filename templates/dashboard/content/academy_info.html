@@ -91,6 +91,13 @@
         {% if form.youtube_url.errors %}<div class="text-danger small mt-1">{{ form.youtube_url.errors.0 }}</div>{% endif %}
       </div>
 
+      <div class="col-12">
+        <label class="form-label small fw-bold" for="{{ form.google_site_verification.id_for_label }}">Google Search Console verification</label>
+        {{ form.google_site_verification }}
+        <div class="form-text">Paste only the token from Google Search Console (HTML tag method). Then submit sitemap: https://greentrackmartialarts.in/sitemap.xml</div>
+        {% if form.google_site_verification.errors %}<div class="text-danger small mt-1">{{ form.google_site_verification.errors.0 }}</div>{% endif %}
+      </div>
+
       <!-- Row 6: 6 + 6 -->
       <div class="col-md-6">
         <label class="form-label small fw-bold" for="{{ form.academy_story.id_for_label }}">{{ form.academy_story.label }}</label>

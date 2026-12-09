@@ -5,7 +5,7 @@ const PAGE_SEO = {
   '/': {
     title: 'Karate, Kung-Fu & Self-Defense Classes in Kozhikode',
     description:
-      'Train karate, kung-fu, boxing and self-defense at GreenTrack Martial Arts, Kozhikode. Ages 5–60, trial classes, Areekkad · Thiruvannur · Marad.',
+      'GreenTrack Martial Arts (GREEN TRACK Kung-fu Of Karate), Kozhikode — karate, kung-fu, boxing and self-defense. Ages 5–60, trial classes at Areekkad · Thiruvannur · Marad.',
   },
   '/courses': {
     title: 'Martial Arts Courses in Kozhikode',

@@ -40,9 +40,15 @@ class SiteSettings(models.Model):
         default='',
         help_text='Optional Google Maps embed iframe URL.',
     )
-    instagram_url = models.URLField(blank=True, default='https://instagram.com/')
+    instagram_url = models.URLField(blank=True, default='https://www.instagram.com/greentrack_martialarts/')
     facebook_url = models.URLField(blank=True, default='https://facebook.com/')
     youtube_url = models.URLField(blank=True, default='')
+    google_site_verification = models.CharField(
+        max_length=120,
+        blank=True,
+        default='',
+        help_text='Paste the Google Search Console verification token only (content= value).',
+    )
 
     # Brand & Theme Settings (Blueprint Section 3 & 11)
     primary_color = models.CharField(max_length=20, default='#14243A')

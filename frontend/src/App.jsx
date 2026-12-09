@@ -1,8 +1,25 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import AccountAuth from './AccountAuth';
 import { observeMalayalam } from './malayalam';
 import { SiteSeo } from './seo';
+import {
+  ACTIVE_BRANCHES,
+  AchievementCard,
+  GalleryStrip,
+  resolveBranches,
+  SectionHead,
+} from './shared';
+
+const AccountAuth = lazy(() => import('./AccountAuth'));
+const Courses = lazy(() => import('./pages/Courses'));
+const CourseDetail = lazy(() => import('./pages/CourseDetail'));
+const About = lazy(() => import('./pages/About'));
+const Gallery = lazy(() => import('./pages/Gallery'));
+const Achievements = lazy(() => import('./pages/Achievements'));
+const Timetable = lazy(() => import('./pages/Timetable'));
+const Admission = lazy(() => import('./pages/Admission'));
+const Contact = lazy(() => import('./pages/Contact'));
+const SimplePage = lazy(() => import('./pages/SimplePage'));
 
 const navItems = [
   ['Home', '/'],
@@ -15,22 +32,6 @@ const navItems = [
   ['Contact', '/contact'],
 ];
 
-function csrfToken() {
-  return document.cookie.split('; ').find((part) => part.startsWith('csrftoken='))?.split('=').slice(1).join('=') || '';
-}
-
-async function sendForm(url, values) {
-  const response = await fetch(url, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
-    body: JSON.stringify(values),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(typeof result.error === 'string' ? result.error : 'Please check the form and try again.');
-  return result;
-}
-
 const PUBLIC_CACHE_KEY = 'gt_public_cache_v1';
 
 function readCachedPublicData() {
@@ -42,6 +43,17 @@ function readCachedPublicData() {
   }
 }
 
+function PageLoader() {
+  return (
+    <div className="gt-page-loader" role="status" aria-live="polite">
+      <div className="gt-page-loader-inner">
+        <span className="gt-page-loader-dot" />
+        <span>Loading page…</span>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [data, setData] = useState(() => readCachedPublicData());
   const [error, setError] = useState('');
@@ -51,6 +63,11 @@ function App() {
     const stop = observeMalayalam(document.getElementById('root') || document.body);
     return stop;
   }, [location.pathname]);
+
+  useEffect(() => {
+    // Remove server-injected crawl text once React UI is live (keeps HTML crawlable for Google first).
+    document.getElementById('gt-crawl-fallback')?.remove();
+  }, []);
 
   useEffect(() => {
     fetch('/api/public/', { credentials: 'same-origin' })
@@ -284,32 +301,34 @@ function Site({ data }) {
       </header>
 
       <main>
-        <Routes>
-          <Route path="/" element={<Home data={data} />} />
-          <Route path="/courses" element={<Courses data={data} />} />
-          <Route path="/courses/:slug" element={<CourseDetail data={data} />} />
-          <Route path="/about" element={<About data={data} />} />
-          <Route path="/gallery" element={<Gallery data={data} />} />
-          <Route path="/achievements" element={<Achievements data={data} />} />
-          <Route path="/timetable" element={<Timetable data={data} />} />
-          <Route path="/admission" element={<Admission data={data} />} />
-          <Route path="/contact" element={<Contact data={data} />} />
-          <Route path="/auth" element={<AccountAuth />} />
-          <Route path="/signup" element={<AccountAuth />} />
-          <Route
-            path="/privacy"
-            element={
-              <SimplePage
-                title="Privacy"
-                text={settings.privacy_notice || 'We use your information only to respond to your enquiry or manage admission.'}
-              />
-            }
-          />
-          <Route
-            path="*"
-            element={<SimplePage title="Page not found" text="This page may have moved. Use the navigation to find your way back." />}
-          />
-        </Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Home data={data} />} />
+            <Route path="/courses" element={<Courses data={data} />} />
+            <Route path="/courses/:slug" element={<CourseDetail data={data} />} />
+            <Route path="/about" element={<About data={data} />} />
+            <Route path="/gallery" element={<Gallery data={data} />} />
+            <Route path="/achievements" element={<Achievements data={data} />} />
+            <Route path="/timetable" element={<Timetable data={data} />} />
+            <Route path="/admission" element={<Admission data={data} />} />
+            <Route path="/contact" element={<Contact data={data} />} />
+            <Route path="/auth" element={<AccountAuth />} />
+            <Route path="/signup" element={<AccountAuth />} />
+            <Route
+              path="/privacy"
+              element={
+                <SimplePage
+                  title="Privacy"
+                  text={settings.privacy_notice || 'We use your information only to respond to your enquiry or manage admission.'}
+                />
+              }
+            />
+            <Route
+              path="*"
+              element={<SimplePage title="Page not found" text="This page may have moved. Use the navigation to find your way back." />}
+            />
+          </Routes>
+        </Suspense>
       </main>
 
       <Footer data={data} />
@@ -333,6 +352,7 @@ function Site({ data }) {
     </div>
   );
 }
+
 
 function CountUpNum({ target, suffix = '', duration = 1400 }) {
   const [value, setValue] = useState(0);
@@ -658,38 +678,6 @@ function ScrollDisciplineStory({ courses }) {
       </div>
     </section>
   );
-}
-
-const ACTIVE_BRANCHES = [
-  {
-    name: 'Areekkad Branch',
-    address: 'Main Road, Areekkad, Kozhikode',
-    inCharge: 'SEN. NIJISHA RAHMA NAZAR',
-    phone: '8547373735',
-    query: 'Green+Track+Martial+Arts+Areekkad+Kozhikode',
-    mapUrl: 'https://www.google.com/maps/place/GREEN+TRACK+Kung-fu+Of+Karate/@11.2130988,75.8022759,17z',
-  },
-  {
-    name: 'Thiruvannur Branch',
-    address: 'Cotton Mill Road, Thiruvannur, Kozhikode',
-    inCharge: 'SEP. PREJEESH',
-    phone: '9349810003',
-    query: 'Cotton+Mill+Road+Thiruvannur+Kozhikode',
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Cotton+Mill+Road+Thiruvannur+Kozhikode',
-  },
-  {
-    name: 'Marad Branch',
-    address: 'Main Road, Marad, Kozhikode',
-    inCharge: 'SEN. SIJESH',
-    phone: '8606513104',
-    query: 'Marad+Kozhikode+Kerala',
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Marad+Kozhikode+Kerala',
-  },
-];
-
-function resolveBranches(data) {
-  const list = data?.branches;
-  return Array.isArray(list) && list.length ? list : ACTIVE_BRANCHES;
 }
 
 const SENIOR_INSTRUCTORS = [
@@ -1471,921 +1459,6 @@ function StudentTestimonials({ items = [] }) {
   );
 }
 
-function SectionHead({ title, link, linkText }) {
-  return (
-    <div className="section-head">
-      <div>
-        <h2>{title}</h2>
-      </div>
-      {link && (
-        <Link className="text-link" to={link}>
-          {linkText} <span>&rarr;</span>
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function PageIntro({ kicker, title, text }) {
-  return (
-    <section className="page-intro">
-      <div className="wrap">
-        <p className="eyebrow">{kicker}</p>
-        <h1>{title}</h1>
-        {text && <p>{text}</p>}
-      </div>
-    </section>
-  );
-}
-
-function CourseCard({ course }) {
-  const disciplineKey = String(course.discipline || 'general')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-');
-
-  return (
-    <article className={`gt-program-card gt-program-${disciplineKey}`}>
-      <Link className="gt-program-card-link" to={`/courses/${course.slug}`} aria-label={`Explore ${course.name}`}>
-        <div className="gt-program-media">
-          {course.image ? (
-            <img src={course.image} alt="" loading="lazy" decoding="async" />
-          ) : (
-            <div className="gt-program-media-empty" aria-hidden="true">GT</div>
-          )}
-          <div className="gt-program-media-fade" aria-hidden="true" />
-          {course.discipline && <span className="gt-program-discipline">{course.discipline}</span>}
-        </div>
-        <div className="gt-program-body">
-          <div className="gt-program-meta">
-            {course.age_group && <span>{course.age_group}</span>}
-            {course.level && <span>{course.level}</span>}
-          </div>
-          <h3>{course.name}</h3>
-          {course.summary && <p>{course.summary}</p>}
-          <div className="gt-program-foot">
-            <span>WhatsApp fee details</span>
-            <span className="gt-program-cta">
-              Explore <b>&rarr;</b>
-            </span>
-          </div>
-        </div>
-      </Link>
-    </article>
-  );
-}
-
-function AchievementCard({ achievement }) {
-  const year = achievement.date ? new Date(achievement.date).getFullYear() : '';
-  return (
-    <article className="gt-honor-card gt-achievement-card">
-      <div className="gt-honor-media">
-        {achievement.image ? (
-          <img src={achievement.image} alt={achievement.title} loading="lazy" decoding="async" />
-        ) : (
-          <div className="gt-honor-media-empty" aria-hidden="true">GT</div>
-        )}
-        <div className="gt-honor-media-fade" aria-hidden="true" />
-        {achievement.award && <span className="gt-honor-award">{achievement.award}</span>}
-        {year && <span className="gt-honor-year">{year}</span>}
-      </div>
-      <div className="gt-honor-body">
-        {achievement.event && <p className="gt-honor-event">{achievement.event}</p>}
-        <h3>{achievement.title}</h3>
-        {achievement.description && <p>{achievement.description}</p>}
-        {achievement.person && <strong className="gt-honor-person">{achievement.person}</strong>}
-      </div>
-    </article>
-  );
-}
-
-function Courses({ data }) {
-  const [term, setTerm] = useState('');
-  const filtered = data.courses.filter((c) => `${c.name} ${c.discipline} ${c.age_group}`.toLowerCase().includes(term.toLowerCase()));
-  return (
-    <>
-      <PageIntro kicker="TRAIN WITH PURPOSE" title="Find your discipline." text="From a first class to your next grade, find a programme that fits your goals." />
-      <section className="gt-section">
-        <div className="wrap">
-          <label className="search-label">
-            Search programmes
-            <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Try karate, kids, boxing…" />
-          </label>
-          <div className="gt-program-grid">
-            {filtered.map((c) => <CourseCard key={c.id} course={c} />)}
-          </div>
-          {!filtered.length && <p>No courses match that search.</p>}
-        </div>
-      </section>
-    </>
-  );
-}
-
-function CourseDetail({ data }) {
-  const { slug } = useParams();
-  const c = data.courses.find((item) => item.slug === slug);
-  if (!c) return <SimplePage title="Programme not found" text="Explore all current courses and find a different class." />;
-  return (
-    <>
-      <PageIntro kicker={c.discipline} title={c.name} text={c.summary} />
-      <section className="gt-section">
-        <div className="wrap detail-grid">
-          <div>
-            <p className="body-copy">{c.description}</p>
-            <h2>Skills you will build</h2>
-            <ul className="skill-list">
-              {c.skills.map((skill) => <li key={skill}>{skill}</li>)}
-            </ul>
-            <h2>What a class includes</h2>
-            <p className="body-copy">
-              Sessions move from a guided warm-up into stance and movement practice, focused technique work,
-              and kata. Depending on the lesson, students also practise controlled partner drills and finish
-              with conditioning or a cool-down. Training is adapted to each student’s experience and level.
-            </p>
-            <h2>Getting started</h2>
-            <p className="body-copy">{c.prerequisites || 'Beginners are welcome. Ask the academy what to bring for your first class.'}</p>
-          </div>
-          <aside className="detail-card">
-            <p className="eyebrow">PROGRAMME DETAILS</p>
-            <p><b>Age group</b><span>{c.age_group}</span></p>
-            <p><b>Level</b><span>{c.level}</span></p>
-            <p><b>Training frequency</b><span>{c.frequency || 'Contact the academy for current class days'}</span></p>
-            <p><b>Session length</b><span>{c.duration || 'Ask the academy when booking'}</span></p>
-            {c.instructor && <p><b>Instructor</b><span>{c.instructor}</span></p>}
-            <p><b>Fees</b><span>{c.fee ? `${c.currency}${c.fee} ${c.fee_period}` : 'Shared via WhatsApp on enquiry'}</span></p>
-            <Link className="btn-dojo-primary" style={{ width: '100%', marginTop: '12px' }} to={`/admission?course=${c.id}`}>
-              <span>Book a trial</span>
-              <span className="btn-arrow">&rarr;</span>
-            </Link>
-          </aside>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function About({ data }) {
-  const courses = data.courses || [];
-  const achievements = data.achievements || [];
-  const branches = resolveBranches(data);
-  const openingHours = data.settings?.opening_hours || 'Mon–Sat: 6:00 PM – 9:00 PM';
-  const teamImage = data.settings?.team_image || '';
-  const teamSlogan =
-    data.settings?.team_slogan ||
-    'One dojo. One family. Discipline that lasts a lifetime.';
-
-  const academyName = data.settings?.academy_name || 'Green Track Martial Arts';
-  const aboutHeroImage =
-    data.settings?.founder_image ||
-    '/static/images/founder-kyoshi-nazar.png?v=20261207a';
-
-  return (
-    <>
-      <section className="gt-about-hero" aria-labelledby="gt-about-hero-title">
-        <div className="gt-about-hero-bg" aria-hidden="true">
-          <picture>
-            <source srcSet="/static/images/hero-dojo-bg.webp?v=20260309a" type="image/webp" />
-            <img
-              src="/static/images/hero-dojo-bg.jpg?v=20260309a"
-              alt=""
-              className="gt-about-hero-bg-img"
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-          <div className="gt-about-hero-scrim" />
-        </div>
-
-        <div className="wrap gt-about-hero-layout">
-          <div className="gt-about-hero-portrait">
-            <div className="gt-about-hero-portrait-frame">
-              <img src={aboutHeroImage} alt="Kyoshi Nazar Master" loading="lazy" decoding="async" />
-            </div>
-            <p className="gt-about-hero-portrait-caption">
-              <strong>Kyoshi Nazar Master</strong>
-              <span>Founder of Greentrack</span>
-            </p>
-          </div>
-
-          <div className="gt-about-hero-copy">
-            <h1
-              id="gt-about-hero-title"
-              className="gt-about-hero-title"
-              aria-label={academyName}
-            >
-              <span className="gt-about-hero-title-shine" aria-hidden="true">
-                {(() => {
-                  let charIndex = 0;
-                  const words = String(academyName).trim().split(/\s+/);
-                  const primary = words[0] || 'Greentrack';
-                  const secondaryWords = words.slice(1);
-                  const renderWord = (word, key, accent = false) => (
-                    <span
-                      className={`gt-about-hero-word${accent ? ' is-accent' : ''}`}
-                      key={key}
-                    >
-                      {word.split('').map((char) => {
-                        const i = charIndex++;
-                        return (
-                          <span
-                            key={`${key}-${i}`}
-                            className="gt-about-hero-char"
-                            style={{ animationDelay: `${0.12 + i * 0.045}s` }}
-                          >
-                            {char}
-                          </span>
-                        );
-                      })}
-                    </span>
-                  );
-                  return (
-                    <span className="gt-about-hero-line">
-                      {renderWord(primary, 'p')}
-                      {secondaryWords.map((word, wi) => (
-                        <Fragment key={`s-${wi}`}>
-                          <span className="gt-about-hero-gap">&nbsp;</span>
-                          {renderWord(word, `s-${wi}`, true)}
-                        </Fragment>
-                      ))}
-                    </span>
-                  );
-                })()}
-              </span>
-            </h1>
-            <p className="gt-about-hero-lead">
-              Founder’s Legacy • Academy History • Future Vision &amp; Roadmap — Est. 2003
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="gt-section gt-section-dark gt-about-heritage-dark">
-        <div className="wrap gt-about-content">
-          <article className="gt-about-block">
-            <h2>About the Founder — Kyoshi Nazar Master</h2>
-            <p className="gt-about-cred">
-              Late Founder of Green Track Martial Arts Academy • 8th Dan Black Belt in Karate • Chief Kung-Fu
-              Master of Kerala • 40+ Years Experience • Ayurveda &amp; Marma Specialist • AIMMA Core Member
-            </p>
-            <p className="body-copy">
-              <strong>Kyoshi Nazar Master</strong> was the visionary founder and guiding pillar behind Green Track
-              Martial Arts Academy, established in 2003. Holding an 8th Dan Black Belt in Karate, recognized as the
-              Chief Kung-Fu Master of Kerala, and serving as a Core Member of AIMMA, he dedicated more than four
-              decades of his life to mastering, teaching, and advancing martial arts across the region.
-            </p>
-            <p className="body-copy">
-              Beyond technical mastery in Karate, Kung-Fu, and traditional disciplines, Kyoshi Nazar Master possessed
-              deep knowledge of Ayurveda and Marma treatment—reflecting a holistic philosophy uniting physical
-              strength, internal wellness, and human resilience. His mentorship shaped generations of disciplined
-              students and dedicated instructors.
-            </p>
-            <p className="body-copy">
-              Equally central to his life was community service and social responsibility. From distributing books and
-              umbrellas to students, to supporting local football tournaments and extending financial aid to
-              underprivileged families and learners, his legacy endures in every student and instructor of the Academy.
-            </p>
-          </article>
-
-          <article className="gt-about-block">
-            <h2>About Us &amp; History of Green Track Martial Arts Academy</h2>
-            <p className="gt-about-cred">
-              Established 2003 | Motto: Discipline • Confidence • Self-Defense
-            </p>
-            <div className="gt-legacy-pills">
-              <span>20+ Years of Excellence</span>
-              <span>National &amp; International Champions</span>
-              <span>100+ Medals</span>
-              <span>10+ School Programs</span>
-              <span>{branches.length} Active Branches</span>
-            </div>
-            <p className="body-copy">
-              Founded in 2003 by late <strong>Kyoshi Nazar Master</strong>, Green Track Martial Arts Academy began
-              with a single center and grew steadily into a respected martial arts institution built on the core values
-              of Discipline, Confidence, and Self-Defense. At its peak, the Academy expanded to around eight branches,
-              training hundreds of students across communities and schools.
-            </p>
-            <p className="body-copy">
-              Our students have brought pride to the Academy at major competitive arenas—including the National
-              Championship (2017) and International Karate Championship (2018)—earning individual and team records
-              along with over 115 medals across Gold, Silver, and Bronze categories. Following the passing of our
-              Founder, the Academy underwent a thoughtful restructuring while safeguarding its core traditions.
-            </p>
-            <p className="body-copy">
-              Today, under the leadership of Director &amp; Chief Instructor <strong>Nishad Nazar</strong> and our
-              senior instructor team, Green Track operates across three active branches with structured programs in
-              Karate, Kung-Fu, Boxing, and Self-Defense.
-            </p>
-          </article>
-
-          <article className="gt-about-block">
-            <h2>Future Vision &amp; Roadmap</h2>
-            <p className="gt-about-cred">
-              Olympics &amp; Global Arenas • Holistic Health Ecosystem • Modern Self-Defense • Branch Expansion
-            </p>
-            <p className="body-copy">
-              Looking ahead, Green Track Martial Arts Academy is committed to elevating dedicated martial arts athletes
-              onto the world’s premier sporting platforms—including the Olympics, National Games, and International
-              Championships. By providing structured professional coaching, competitive exposure, and disciplined
-              mentorship, we aim to help young talents achieve sporting excellence and build better, brighter futures.
-            </p>
-            <p className="body-copy">
-              Beyond competitive sports, our long-term mission is to build a thriving, health-conscious ecosystem for
-              society—empowering students, women, working adults, and senior citizens alike. Integrating time-tested
-              traditional wisdom with modern fitness and wellness practices, we focus on preventive health, physical
-              resilience, and mental well-being to nurture a stronger, healthier, and disease-free community.
-            </p>
-            <p className="body-copy">
-              At the same time, recognizing the evolving safety challenges of the modern era alongside traditional
-              values, we are expanding specialized Self-Defense programs to equip every individual—especially children
-              and women—with practical confidence and personal protection skills, supported by plans to open new
-              training branches in the near future.
-            </p>
-            <div className="gt-legacy-pills" style={{ marginTop: '1.25rem' }}>
-              <span>Empowering Athletes</span>
-              <span>Women &amp; Youth</span>
-              <span>Senior Citizens</span>
-              <span>Stronger, Healthier Society</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className="gt-section gt-section-dark gt-about-team-section">
-        <div className="gt-about-team-galaxy" aria-hidden="true">
-          <span className="gt-about-team-galaxy-core" />
-          <span className="gt-about-team-galaxy-swirl" />
-          <span className="gt-about-team-galaxy-ring gt-about-team-galaxy-ring--1" />
-          <span className="gt-about-team-galaxy-ring gt-about-team-galaxy-ring--2" />
-          <span className="gt-about-team-galaxy-ring gt-about-team-galaxy-ring--3" />
-          <span className="gt-about-team-galaxy-stars" />
-        </div>
-        <div className="wrap">
-          <div className="gt-about-team-head">
-            <h2 className="gt-about-team-title">
-              <span>Our</span>
-              <span className="gt-about-team-title-accent">Team</span>
-            </h2>
-          </div>
-
-          <div className="gt-about-team-frame">
-            {teamImage ? (
-              <img src={teamImage} alt="Green Track coaching team" loading="lazy" decoding="async" />
-            ) : (
-              <div className="gt-about-team-empty">
-                Upload a team photo from Our Team Photo in the admin panel.
-              </div>
-            )}
-          </div>
-          <p className="gt-about-team-slogan">{teamSlogan}</p>
-        </div>
-      </section>
-
-      <section className="gt-section gt-section-dark">
-        <div className="wrap">
-          <SectionHead title="Our Kozhikode Branches" link="/contact" linkText="Contact &amp; Directions" />
-          <div className="card-grid">
-            {branches.map((b) => (
-              <article className="course-card gt-dojo-card gt-about-branch-card" key={b.name}>
-                <div className="course-body">
-                  <div className="gt-about-branch-top">
-                    <span className="gt-about-branch-pill">Active Branch</span>
-                    <span className="course-meta gt-about-branch-hours">{openingHours}</span>
-                  </div>
-                  <h3>{b.name}</h3>
-                  <p className="gt-about-branch-address">{b.address}</p>
-                  {b.inCharge && (
-                    <p className="gt-about-branch-charge">
-                      <span>In-Charge</span>
-                      <strong>{b.inCharge}</strong>
-                    </p>
-                  )}
-                  <div className="course-foot">
-                    <span>Tel: {b.phone}</span>
-                    <a href={b.mapUrl} target="_blank" rel="noreferrer">Directions <b>&rarr;</b></a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {courses.length > 0 && (
-        <section className="gt-section gt-section-dark">
-          <div className="wrap">
-            <SectionHead title="Courses We Provide" link="/courses" linkText="Full Syllabus &amp; Fees" />
-            <div className="gt-curriculum-grid">
-              {courses.map((c, idx) => {
-                const disciplineKey = String(c.discipline || 'general')
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, '-');
-                return (
-                  <article
-                    className={`gt-curriculum-card gt-curriculum-${disciplineKey}`}
-                    key={c.id || c.slug}
-                  >
-                    <span className="gt-curriculum-rail" aria-hidden="true" />
-                    <div className="gt-curriculum-index">{String(idx + 1).padStart(2, '0')}</div>
-                    <div className="gt-curriculum-body">
-                      <div className="gt-curriculum-meta">
-                        <span className="gt-curriculum-discipline">{c.discipline}</span>
-                        {c.level && <span className="gt-curriculum-level">{c.level}</span>}
-                      </div>
-                      <h3>{c.name}</h3>
-                      <p>{c.summary}</p>
-                      <div className="gt-curriculum-foot">
-                        <span className="gt-curriculum-age">{c.age_group}</span>
-                        <Link className="gt-curriculum-cta" to={`/courses/${c.slug}`}>
-                          Explore syllabus <b>&rarr;</b>
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {achievements.length > 0 && (
-        <section className="gt-section gt-section-dark">
-          <div className="wrap">
-            <SectionHead title="Academy Achievements" link="/achievements" linkText="All Achievements" />
-            <div className="gt-honor-grid">
-              {achievements.map((a) => (
-                <AchievementCard key={`${a.title}-${a.date}`} achievement={a} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-    </>
-  );
-}
-
-function GalleryStrip({ items }) {
-  return (
-    <div className="gallery-grid">
-      {items.map((item, i) => (
-        <article className={`gallery-tile tile-${i}`} key={item.title + i}>
-          {item.image && <img src={item.image} alt={item.caption || item.title} loading="lazy" decoding="async" />}
-          <div>
-            <small>{item.category}</small>
-            <h3>{item.title}</h3>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function Gallery({ data }) {
-  const [category, setCategory] = useState('All');
-  const categories = useMemo(() => ['All', ...data.categories.map((c) => c.name)], [data.categories]);
-  const items = category === 'All' ? data.gallery : data.gallery.filter((g) => g.category === category);
-  return (
-    <>
-      <PageIntro kicker="LIFE AT GREEN TRACK" title="The dojo, in motion." text="Training days, milestones and moments from our community." />
-      <section className="gt-section">
-        <div className="wrap">
-          <div className="filters">
-            {categories.map((name) => (
-              <button className={category === name ? 'filter active' : 'filter'} key={name} onClick={() => setCategory(name)}>
-                {name}
-              </button>
-            ))}
-          </div>
-          <GalleryStrip items={items} />
-          {!items.length && <p>New moments from the mat are coming soon.</p>}
-        </div>
-      </section>
-    </>
-  );
-}
-
-function Achievements({ data }) {
-  return (
-    <>
-      <PageIntro kicker="MOMENTS THAT MATTER" title="Progress worth celebrating." text="Every grade and every breakthrough tells a story of commitment." />
-      <section className="gt-section gt-section-dark">
-        <div className="wrap">
-          <div className="gt-honor-grid">
-            {data.achievements.map((a) => (
-              <AchievementCard key={`${a.title}-${a.date}`} achievement={a} />
-            ))}
-          </div>
-          {!data.achievements.length && <p>Our next milestones are on the way.</p>}
-        </div>
-      </section>
-    </>
-  );
-}
-
-function Timetable({ data }) {
-  const [selectedCourse, setSelectedCourse] = useState('All');
-  const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const sessions = data.sessions || [];
-  const courseOptions = ['All', ...Array.from(new Set(sessions.map((s) => s.course).filter(Boolean)))];
-
-  const visibleDays = allDays.filter((day) => {
-    const daySessions = sessions.filter(
-      (s) => s.weekday === day && (selectedCourse === 'All' || s.course === selectedCourse)
-    );
-    return day !== 'Sunday' || daySessions.length > 0;
-  });
-
-  return (
-    <>
-      <PageIntro kicker="PLAN YOUR WEEK" title="Class timetable." text="Find a time that works for you. Every class includes coaching for your level." />
-      <section className="gt-section gt-section-light gt-tt-section">
-        <div className="gt-tt-atmosphere" aria-hidden="true" />
-        <div className="wrap">
-          <div className="gt-tt-toolbar">
-            <div className="gt-tt-filters" role="tablist" aria-label="Filter timetable by course">
-              {courseOptions.map((cName) => (
-                <button
-                  key={cName}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedCourse === cName}
-                  onClick={() => setSelectedCourse(cName)}
-                  className={`gt-tt-filter-pill ${selectedCourse === cName ? 'is-active' : ''}`}
-                >
-                  {cName}
-                </button>
-              ))}
-            </div>
-            <Link className="btn-dojo-primary gt-tt-book" to="/admission">
-              <span>Book a Free Class</span>
-              <span className="btn-arrow">&rarr;</span>
-            </Link>
-          </div>
-
-          <div className="gt-tt-grid">
-            {visibleDays.map((day) => {
-              const daySessions = sessions.filter(
-                (s) => s.weekday === day && (selectedCourse === 'All' || s.course === selectedCourse)
-              );
-              return (
-                <article className="gt-tt-board" key={day}>
-                  <header className="gt-tt-board-head">
-                    <div className="gt-tt-day-block">
-                      <span className="gt-tt-day-label">Training Day</span>
-                      <h2>{day}</h2>
-                    </div>
-                    <span className="gt-tt-count-pill">
-                      {daySessions.length} {daySessions.length === 1 ? 'Session' : 'Sessions'}
-                    </span>
-                  </header>
-                  <div className="gt-tt-board-body">
-                    {daySessions.length > 0 ? (
-                      daySessions.map((s, idx) => (
-                        <div className="gt-tt-session" key={`${day}-${s.start}-${s.course}-${idx}`}>
-                          <div className="gt-tt-session-top">
-                            <span className="gt-tt-time">{s.start} – {s.end}</span>
-                            {s.location && <span className="gt-tt-room">{s.location}</span>}
-                          </div>
-                          <strong className="gt-tt-course">{s.course}</strong>
-                          <div className="gt-tt-meta">
-                            <span>{s.age_group || 'All Levels'}</span>
-                            {s.instructor && <span>&bull; {s.instructor}</span>}
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="gt-tt-empty">No matching sessions on {day}.</p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function FormMessage({ message, error }) {
-  if (!message && !error) return null;
-  return <p className={error ? 'form-message error' : 'form-message'} role="status">{error || message}</p>;
-}
-
-const SELF_DEFENSE_TOPICS = [
-  'Basic Self-Defense',
-  'Personal Safety & Awareness',
-  'Escape from Grabs & Holds',
-  'Defensive Blocking',
-  'Practical Defense Techniques',
-  'Situational Self-Defense',
-  'Confidence Building',
-  'Fitness & Reflex Training',
-  "Women's Self-Defense",
-  'Kids Safety & Protection',
-  'Senior Citizen Defense',
-];
-
-const ADMISSION_PROCESS = ['Enquiry', 'Registration', 'Batch Allocation', 'Training'];
-
-function ageToDateOfBirth(ageValue) {
-  const age = Number(ageValue);
-  if (!Number.isFinite(age) || age < 5 || age > 60) return '';
-  const today = new Date();
-  const year = today.getFullYear() - age;
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function Admission({ data }) {
-  const params = new URLSearchParams(location.search);
-  const defaultCourse = params.get('course') || '';
-  const branches = resolveBranches(data);
-  const whatsapp = data.settings?.whatsapp || '';
-  const [form, setForm] = useState({
-    student_name: '',
-    age: '',
-    guardian_name: '',
-    phone: '',
-    course: defaultCourse,
-    preferred_branch: '',
-  });
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const ageNum = Number(form.age);
-  const needsGuardian = Number.isFinite(ageNum) && ageNum > 0 && ageNum < 18;
-
-  const change = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-      ...(name === 'age' && Number(value) >= 18 ? { guardian_name: '' } : {}),
-    }));
-  };
-
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    setMessage('');
-    try {
-      const date_of_birth = ageToDateOfBirth(form.age);
-      if (!date_of_birth) {
-        throw new Error('Age must be between 5 and 60 years.');
-      }
-      const payload = {
-        student_name: form.student_name.trim(),
-        date_of_birth,
-        guardian_name: needsGuardian ? form.guardian_name.trim() : '',
-        phone: form.phone.trim(),
-        email: '',
-        course: form.course,
-        preferred_time: '',
-        preferred_branch: form.preferred_branch,
-        experience: 'None / Complete Beginner',
-        current_belt: '',
-        message: `Online enquiry — Age: ${form.age}. Preferred branch: ${form.preferred_branch || 'Not specified'}.`,
-        consent_given: true,
-      };
-      const result = await sendForm('/api/applications/', payload);
-      setMessage(`Thanks. Your enquiry reference is ${result.reference}. Our team will contact you on WhatsApp.`);
-      setForm({
-        student_name: '',
-        age: '',
-        guardian_name: '',
-        phone: '',
-        course: defaultCourse,
-        preferred_branch: '',
-      });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <PageIntro
-        kicker="ADMISSION DETAILS & ONLINE ENQUIRY"
-        title="Join the dojo."
-        text="Eligibility, documents, and a short online enquiry — fee details are shared privately on WhatsApp."
-      />
-
-      <section className="gt-section gt-section-light gt-admission-section">
-        <div className="wrap">
-          <div className="gt-admission-grid">
-            <div className="gt-admission-details">
-              <article className="gt-admission-panel">
-                <p className="eyebrow">SELF-DEFENSE FOCUS</p>
-                <h2>What we train.</h2>
-                <ol className="gt-admission-topics">
-                  {SELF_DEFENSE_TOPICS.map((topic, index) => (
-                    <li key={topic}>
-                      <span>{String(index + 1).padStart(2, '0')}</span>
-                      {topic}
-                    </li>
-                  ))}
-                </ol>
-              </article>
-
-              <div className="gt-admission-facts">
-                <article className="gt-admission-fact">
-                  <h3>Eligibility &amp; Trial</h3>
-                  <p><strong>Age 5–60 years</strong></p>
-                  <p>Trial class available for prospective students.</p>
-                </article>
-                <article className="gt-admission-fact">
-                  <h3>Fee Structure</h3>
-                  <p>Fee amounts are not displayed publicly on the website.</p>
-                  <p>Details are shared directly with students/parents via WhatsApp after enquiry.</p>
-                </article>
-                <article className="gt-admission-fact">
-                  <h3>Required at Admission</h3>
-                  <ul>
-                    <li>Aadhaar Card copy</li>
-                    <li>2 passport-size photographs</li>
-                  </ul>
-                </article>
-                <article className="gt-admission-fact">
-                  <h3>Process &amp; Channels</h3>
-                  <ol className="gt-admission-steps">
-                    {ADMISSION_PROCESS.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                  <p className="gt-admission-channels">
-                    Direct branch visit · Online form · WhatsApp
-                  </p>
-                </article>
-              </div>
-            </div>
-
-            <div className="gt-admission-enquiry">
-              <form className="form-card gt-admission-form" onSubmit={submit}>
-                <div className="gt-admission-form-head">
-                  <p className="eyebrow">ONLINE ENQUIRY</p>
-                  <h2>Send your details.</h2>
-                  <p>Student name, age, contact, preferred branch, and course — stored in the admin dashboard with WhatsApp follow-up.</p>
-                </div>
-                <div className="form-grid gt-admission-form-grid">
-                  <Field label="Student name">
-                    <input name="student_name" value={form.student_name} onChange={change} required autoComplete="name" />
-                  </Field>
-                  <Field label="Age">
-                    <input
-                      name="age"
-                      type="number"
-                      min="5"
-                      max="60"
-                      value={form.age}
-                      onChange={change}
-                      required
-                      placeholder="5–60"
-                    />
-                  </Field>
-                  <Field label="Contact number">
-                    <input name="phone" type="tel" value={form.phone} onChange={change} required autoComplete="tel" />
-                  </Field>
-                  <Field label="Preferred branch">
-                    <select name="preferred_branch" value={form.preferred_branch} onChange={change} required>
-                      <option value="">Choose a branch</option>
-                      {branches.map((b) => (
-                        <option key={b.name} value={b.name}>{b.name}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Course selection" wide>
-                    <select name="course" value={form.course} onChange={change} required>
-                      <option value="">Choose a course</option>
-                      {data.courses.map((c) => (
-                        <option value={c.id} key={c.id}>{c.name}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  {needsGuardian && (
-                    <Field label="Parent / guardian name" wide>
-                      <input
-                        name="guardian_name"
-                        value={form.guardian_name}
-                        onChange={change}
-                        required
-                        placeholder="Required for students under 18"
-                      />
-                    </Field>
-                  )}
-                </div>
-                <FormMessage message={message} error={error} />
-                <div className="gt-admission-form-actions">
-                  <button className="btn-dojo-primary" disabled={busy} type="submit">
-                    <span>{busy ? 'Sending…' : 'Submit enquiry'}</span>
-                    <span className="btn-arrow">&rarr;</span>
-                  </button>
-                  {whatsapp && (
-                    <a
-                      className="text-link"
-                      href={`https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello GreenTrack Martial Arts, I would like admission / fee details.')}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Prefer WhatsApp? <span>&rarr;</span>
-                    </a>
-                  )}
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function Field({ label, wide, children }) {
-  return (
-    <label className={`field ${wide ? 'wide' : ''}`}>
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function Contact({ data }) {
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', subject: '', message: '' });
-  const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    setMessage('');
-    try {
-      await sendForm('/api/enquiries/', form);
-      setMessage('Your message has reached our team. We’ll reply shortly.');
-      setForm({ name: '', phone: '', email: '', subject: '', message: '' });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <PageIntro kicker="COME SAY HELLO" title="Let’s talk training." text="Questions about classes, schedules or getting started? We’re happy to help." />
-      <section className="gt-section">
-        <div className="wrap contact-layout">
-          <div className="contact-details">
-            <p><b>Call the dojo</b><a href={`tel:${data.settings?.phone}`}>{data.settings?.phone}</a></p>
-            <p><b>Email</b><a href={`mailto:${data.settings?.email}`}>{data.settings?.email}</a></p>
-            <p><b>Visit us</b><span>{data.settings?.address}</span></p>
-            <p><b>Hours</b><span>{data.settings?.opening_hours}</span></p>
-            {data.settings?.map_url && (
-              <a className="text-link" href={data.settings.map_url} target="_blank" rel="noreferrer">
-                Get directions <span>&rarr;</span>
-              </a>
-            )}
-          </div>
-          <form className="form-card" onSubmit={submit}>
-            <div className="form-grid">
-              <Field label="Your name"><input name="name" value={form.name} onChange={change} required /></Field>
-              <Field label="Phone"><input name="phone" type="tel" value={form.phone} onChange={change} required /></Field>
-              <Field label="Email (optional)"><input name="email" type="email" value={form.email} onChange={change} /></Field>
-              <Field label="Subject"><input name="subject" value={form.subject} onChange={change} required /></Field>
-              <Field label="Message" wide><textarea name="message" rows="5" value={form.message} onChange={change} required /></Field>
-            </div>
-            <FormMessage message={message} error={error} />
-            <button className="btn-dojo-primary" disabled={busy}>
-              <span>{busy ? 'Sending…' : 'Send message'}</span>
-              <span className="btn-arrow">&rarr;</span>
-            </button>
-          </form>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function SimplePage({ title, text }) {
-  return (
-    <section className="page-intro">
-      <div className="wrap">
-        <p className="eyebrow">GREEN TRACK MARTIAL ARTS ACADEMY</p>
-        <h1>{title}</h1>
-        <p>{text}</p>
-        <Link className="btn-dojo-primary" to="/" style={{ marginTop: '18px' }}>
-          <span>Back to home</span>
-          <span className="btn-arrow">&rarr;</span>
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 function Footer({ data }) {
   const s = data.settings || {};

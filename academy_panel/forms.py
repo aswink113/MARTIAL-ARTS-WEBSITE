@@ -178,8 +178,8 @@ class AcademyInfoForm(forms.ModelForm):
         fields = [
             'academy_name', 'tagline', 'phone', 'whatsapp', 'email', 'address',
             'opening_hours', 'map_url', 'map_embed_url', 'instagram_url', 'facebook_url',
-            'youtube_url', 'founded_year', 'academy_story', 'training_philosophy',
-            'footer_text', 'privacy_notice',
+            'youtube_url', 'google_site_verification', 'founded_year', 'academy_story',
+            'training_philosophy', 'footer_text', 'privacy_notice',
         ]
         widgets = {
             'academy_name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -194,6 +194,10 @@ class AcademyInfoForm(forms.ModelForm):
             'instagram_url': forms.URLInput(attrs={'class': 'form-control'}),
             'facebook_url': forms.URLInput(attrs={'class': 'form-control'}),
             'youtube_url': forms.URLInput(attrs={'class': 'form-control'}),
+            'google_site_verification': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Google Search Console verification token',
+            }),
             'founded_year': forms.NumberInput(attrs={'class': 'form-control'}),
             'academy_story': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'training_philosophy': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
