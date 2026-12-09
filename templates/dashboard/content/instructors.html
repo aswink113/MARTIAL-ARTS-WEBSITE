@@ -34,11 +34,14 @@
               <small class="text-danger fw-semibold">{{ inst.role }}</small>
             </div>
           </div>
-          <p class="small text-muted mb-2 flex-grow-1">{{ inst.rank_grade }} &bull; {{ inst.disciplines }}</p>
+          <p class="small text-muted mb-2 flex-grow-1">{{ inst.rank_grade }}{% if inst.disciplines %} &bull; {{ inst.disciplines }}{% endif %}</p>
           <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-            <span class="badge {% if inst.is_active %}bg-success-subtle text-success{% else %}bg-secondary{% endif %}">
-              {% if inst.is_active %}Visible{% else %}Hidden{% endif %}
-            </span>
+            <div class="d-flex align-items-center gap-1">
+              <span class="badge {% if inst.is_active %}bg-success-subtle text-success{% else %}bg-secondary{% endif %}">
+                {% if inst.is_active %}Visible{% else %}Hidden{% endif %}
+              </span>
+              <span class="badge bg-dark border border-secondary-subtle text-light">Order #{{ inst.sort_order }}</span>
+            </div>
             <div class="d-flex gap-1">
               <a href="?edit={{ inst.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
               <form method="post" class="d-inline">

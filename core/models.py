@@ -127,6 +127,21 @@ class SiteSettings(models.Model):
         help_text='Zoom scale for owner portrait (0.80–2.00).',
     )
 
+    # About page — Our Team
+    team_image = models.ImageField(
+        upload_to='branding/team/',
+        blank=True,
+        null=True,
+        validators=[validate_safe_image],
+        help_text='Group / coaching team photo shown on the About page.',
+    )
+    team_slogan = models.CharField(
+        max_length=220,
+        blank=True,
+        default='One dojo. One family. Discipline that lasts a lifetime.',
+        help_text='Short slogan shown under the team photo on the About page.',
+    )
+
     # About & Philosophy
     founded_year = models.PositiveIntegerField(default=2014)
     academy_story = models.TextField(
@@ -253,3 +268,66 @@ class UpcomingEvent(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Testimonial(models.Model):
+    """Student / parent quotes for the homepage slider."""
+
+    quote = models.TextField()
+    name = models.CharField(max_length=120)
+    role = models.CharField(
+        max_length=160,
+        blank=True,
+        default='',
+        help_text='e.g. Parent • Kids Karate Batch',
+    )
+    focus = models.CharField(
+        max_length=80,
+        blank=True,
+        default='',
+        help_text='Short tag shown on the card, e.g. Kung-Fu',
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['sort_order', '-created_at']
+        verbose_name = 'Testimonial'
+        verbose_name_plural = 'Testimonials'
+
+    def __str__(self):
+        return f'{self.name} — {self.focus or "Testimonial"}'
+
+
+class AcademyBranch(models.Model):
+    """Public branch / training center details."""
+
+    name = models.CharField(max_length=120)
+    address = models.CharField(max_length=240)
+    in_charge = models.CharField(max_length=120, blank=True, default='')
+    phone = models.CharField(max_length=40, blank=True, default='')
+    map_query = models.CharField(
+        max_length=240,
+        blank=True,
+        default='',
+        help_text='Google Maps embed query, e.g. Marad+Kozhikode+Kerala',
+    )
+    map_url = models.URLField(
+        blank=True,
+        default='',
+        help_text='Directions / place link opened from the website.',
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['sort_order', 'name']
+        verbose_name = 'Academy Branch'
+        verbose_name_plural = 'Academy Branches'
+
+    def __str__(self):
+        return self.name

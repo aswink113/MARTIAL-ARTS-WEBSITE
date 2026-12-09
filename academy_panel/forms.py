@@ -1,5 +1,5 @@
 from django import forms
-from core.models import SiteSettings, Banner, UpcomingEvent
+from core.models import SiteSettings, Banner, UpcomingEvent, Testimonial, AcademyBranch
 from courses.models import Course, Instructor, AgeCategory
 from timetable.models import ClassSession
 from admissions.models import AdmissionApplication, ApplicationNote
@@ -91,6 +91,10 @@ class InstructorForm(forms.ModelForm):
             'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+    def clean_sort_order(self):
+        value = self.cleaned_data.get('sort_order')
+        return 1 if value is None else value
 
 
 class ClassSessionForm(forms.ModelForm):
@@ -218,6 +222,8 @@ class WebsiteAppearanceForm(forms.ModelForm):
             'owner_image_pos_x',
             'owner_image_pos_y',
             'owner_image_scale',
+            'team_image',
+            'team_slogan',
         ]
         widgets = {
             'founder_name': forms.TextInput(attrs={
@@ -267,6 +273,15 @@ class WebsiteAppearanceForm(forms.ModelForm):
             'owner_image_pos_x': forms.HiddenInput(attrs={'id': 'id_owner_image_pos_x'}),
             'owner_image_pos_y': forms.HiddenInput(attrs={'id': 'id_owner_image_pos_y'}),
             'owner_image_scale': forms.HiddenInput(attrs={'id': 'id_owner_image_scale'}),
+            'team_image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'data-crop-label': 'Our Team Photo',
+            }),
+            'team_slogan': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'One dojo. One family. Discipline that lasts a lifetime.',
+            }),
         }
 
 
@@ -329,4 +344,72 @@ class UpcomingEventForm(forms.ModelForm):
             'cta_url': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional: /admission'}),
             'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
             'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class TestimonialForm(forms.ModelForm):
+    class Meta:
+        model = Testimonial
+        fields = ['quote', 'name', 'role', 'focus', 'sort_order', 'is_published']
+        widgets = {
+            'quote': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Student or parent quote…',
+            }),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Anitha R.'}),
+            'role': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. Parent • Kids Karate Batch',
+            }),
+            'focus': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. Kids Karate',
+            }),
+            'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class AcademyBranchForm(forms.ModelForm):
+    class Meta:
+        model = AcademyBranch
+        fields = [
+            'name', 'address', 'in_charge', 'phone',
+            'map_query', 'map_url', 'sort_order', 'is_active',
+        ]
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Areekkad Branch'}),
+            'address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Street / area, Kozhikode'}),
+            'in_charge': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Branch in-charge name'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Contact number'}),
+            'map_query': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Embed query: Area+Kozhikode',
+            }),
+            'map_url': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'https://maps.google.com/...',
+            }),
+            'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class TeamPhotoForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = ['team_image', 'team_slogan']
+        widgets = {
+            'team_image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'data-crop-preset': '1.7778',
+                'data-crop-label': 'About Team Photo · 16:9',
+            }),
+            'team_slogan': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'One dojo. One family. Discipline that lasts a lifetime.',
+                'maxlength': '220',
+            }),
         }

@@ -110,7 +110,7 @@ DATABASES = {
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
         conn_health_checks=True,
-        ssl_require=bool(os.environ.get('DATABASE_URL')),
+        ssl_require=os.environ.get('DATABASE_URL', '').startswith(('postgres://', 'postgresql://')),
     )
 }
 

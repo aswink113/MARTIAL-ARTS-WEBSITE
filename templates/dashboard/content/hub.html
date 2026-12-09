@@ -42,6 +42,27 @@
   </div>
   <div class="col-md-6 col-lg-4">
     <div class="portal-card p-4 h-100">
+      <h3 class="h5 fw-bold"><i class="bi bi-chat-quote text-danger me-2"></i>Testimonials ({{ testimonials_count }})</h3>
+      <p class="small text-muted">Manage student and parent quotes for the homepage “What Our Students Say” slider.</p>
+      <a href="{% url 'academy_panel:manage_testimonials' %}" class="btn btn-dark btn-sm">Edit Testimonials</a>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-4">
+    <div class="portal-card p-4 h-100">
+      <h3 class="h5 fw-bold"><i class="bi bi-geo-alt text-danger me-2"></i>Branch Details ({{ branches_count }})</h3>
+      <p class="small text-muted">Update Kozhikode branch names, addresses, phones, and Google Maps links.</p>
+      <a href="{% url 'academy_panel:manage_branches' %}" class="btn btn-dark btn-sm">Edit Branches</a>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-4">
+    <div class="portal-card p-4 h-100">
+      <h3 class="h5 fw-bold"><i class="bi bi-people-fill text-danger me-2"></i>Our Team Photo</h3>
+      <p class="small text-muted">Upload the About-page team photo and the slogan shown under the image card.</p>
+      <a href="{% url 'academy_panel:manage_team' %}" class="btn btn-dark btn-sm">Edit Team Photo</a>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-4">
+    <div class="portal-card p-4 h-100">
       <h3 class="h5 fw-bold"><i class="bi bi-building text-danger me-2"></i>Academy Information</h3>
       <p class="small text-muted">Edit academy story, phone, WhatsApp, address, social links, and privacy notice.</p>
       <a href="{% url 'academy_panel:manage_info' %}" class="btn btn-dark btn-sm">Edit Academy Info</a>

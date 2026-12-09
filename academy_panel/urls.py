@@ -22,6 +22,9 @@ urlpatterns = [
     path('content/gallery/', views.manage_gallery_view, name='manage_gallery'),
     path('content/achievements/', views.manage_achievements_view, name='manage_achievements'),
     path('content/events/', views.manage_events_view, name='manage_events'),
+    path('content/testimonials/', views.manage_testimonials_view, name='manage_testimonials'),
+    path('content/branches/', views.manage_branches_view, name='manage_branches'),
+    path('content/team/', views.manage_team_view, name='manage_team'),
     path('content/academy-info/', views.manage_academy_info_view, name='manage_info'),
     path('content/appearance/', views.manage_appearance_view, name='manage_appearance'),
 

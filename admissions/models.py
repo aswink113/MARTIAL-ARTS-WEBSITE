@@ -52,10 +52,22 @@ class AdmissionApplication(models.Model):
         blank=True,
         help_text='Preferred training days or class batch.',
     )
+    preferred_branch = models.CharField(
+        max_length=140,
+        blank=True,
+        default='',
+        help_text='Preferred training branch from online enquiry.',
+    )
     experience = models.CharField(
         max_length=60,
         choices=EXPERIENCE_CHOICES,
         default='None / Complete Beginner',
+    )
+    current_belt = models.CharField(
+        max_length=80,
+        blank=True,
+        default='',
+        help_text='Current belt or grade when applicant already holds a graded belt.',
     )
     message = models.TextField(blank=True)
     consent_given = models.BooleanField(default=False)

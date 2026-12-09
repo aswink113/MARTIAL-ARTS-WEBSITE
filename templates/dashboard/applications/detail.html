@@ -27,8 +27,10 @@
         <div class="col-sm-6"><strong>Phone:</strong> <a href="tel:{{ application.phone }}">{{ application.phone }}</a></div>
         <div class="col-sm-6"><strong>Email:</strong> {{ application.email|default:"Not provided" }}</div>
         <div class="col-sm-6"><strong>Programme:</strong> {{ application.course.name }}</div>
+        <div class="col-sm-6"><strong>Preferred Branch:</strong> {{ application.preferred_branch|default:"—" }}</div>
         <div class="col-sm-6"><strong>Preferred Batch:</strong> {{ application.preferred_time|default:"Any available" }}</div>
         <div class="col-sm-6"><strong>Prior Experience:</strong> {{ application.experience }}</div>
+        <div class="col-sm-6"><strong>Current Belt / Grade:</strong> {{ application.current_belt|default:"—" }}</div>
         <div class="col-sm-6"><strong>Submitted:</strong> {{ application.submitted_at|date:"d M Y, g:i A" }}</div>
         <div class="col-12 pt-2 border-top">
           <strong>Applicant Message:</strong>

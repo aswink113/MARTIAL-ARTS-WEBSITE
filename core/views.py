@@ -4,9 +4,11 @@ from django.shortcuts import render, redirect
 from pathlib import Path
 from django.utils import timezone
 from urllib.parse import quote
+from xml.sax.saxutils import escape as xml_escape
 
 from .models import Banner, SiteSettings
 from .forms import GeneralEnquiryForm
+from .seo import inject_seo_into_html, site_base_url, sitemap_entries
 from courses.models import Course, Instructor
 from achievements.models import Achievement
 from gallery.models import GalleryItem
@@ -21,12 +23,48 @@ def react_app(request, **kwargs):
     ]
     for index_file in candidates:
         if index_file.is_file():
-            return HttpResponse(index_file.read_text(encoding='utf-8'), content_type='text/html; charset=utf-8')
+            html = index_file.read_text(encoding='utf-8')
+            try:
+                html = inject_seo_into_html(html, request)
+            except Exception:
+                pass
+            return HttpResponse(html, content_type='text/html; charset=utf-8')
     return HttpResponse(
         'The React site has not been built yet. Run npm run build in the frontend directory.',
         status=503,
         content_type='text/plain; charset=utf-8',
     )
+
+
+def robots_txt(request):
+    base = site_base_url(request)
+    body = (
+        'User-agent: *\n'
+        'Allow: /\n'
+        'Disallow: /admin/\n'
+        'Disallow: /academy-panel/\n'
+        'Disallow: /api/\n'
+        'Disallow: /auth\n'
+        'Disallow: /signup\n'
+        f'Sitemap: {base}/sitemap.xml\n'
+    )
+    return HttpResponse(body, content_type='text/plain; charset=utf-8')
+
+
+def sitemap_xml(request):
+    urls = sitemap_entries(request)
+    parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for entry in urls:
+        parts.append('  <url>')
+        parts.append(f'    <loc>{xml_escape(entry["loc"])}</loc>')
+        parts.append(f'    <changefreq>{entry["changefreq"]}</changefreq>')
+        parts.append(f'    <priority>{entry["priority"]}</priority>')
+        parts.append('  </url>')
+    parts.append('</urlset>')
+    return HttpResponse('\n'.join(parts), content_type='application/xml; charset=utf-8')
 
 
 def home_view(request):

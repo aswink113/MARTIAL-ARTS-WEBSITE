@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 import secrets
 import time
@@ -11,6 +12,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.templatetags.static import static
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .decorators import admin_panel_required
 from .forms import (
@@ -28,8 +30,18 @@ from .forms import (
     ApplicationStatusForm,
     ApplicationNoteForm,
     UpcomingEventForm,
+    TestimonialForm,
+    AcademyBranchForm,
+    TeamPhotoForm,
 )
-from core.models import SiteSettings, Banner, GeneralEnquiry, UpcomingEvent
+from core.models import (
+    SiteSettings,
+    Banner,
+    GeneralEnquiry,
+    UpcomingEvent,
+    Testimonial,
+    AcademyBranch,
+)
 from core.notifications import send_admin_otp_email, send_login_alert_email
 from courses.models import Course, Instructor, AgeCategory
 from timetable.models import ClassSession
@@ -64,7 +76,10 @@ def staff_login_view(request):
     if request.method == 'POST':
         client_ip = _client_ip(request)
         rate_key = f'academy_login_fail:{client_ip}'
-        if (cache.get(rate_key) or 0) >= 8:
+        submitted_username = (request.POST.get('username') or '').strip().lower()
+        user_hash = hashlib.sha256(submitted_username.encode('utf-8')).hexdigest() if submitted_username else ''
+        user_rate_key = f'academy_login_user_fail:{user_hash}' if user_hash else ''
+        if (cache.get(rate_key) or 0) >= 8 or (user_rate_key and (cache.get(user_rate_key) or 0) >= 8):
             messages.error(request, 'Too many failed sign-in attempts. Please wait 5 minutes and try again.')
             return render(request, 'dashboard/login.html', {'form': StaffLoginForm(request.POST)}, status=429)
 
@@ -77,6 +92,8 @@ def staff_login_view(request):
             )
             if user is not None and user.is_active and (user.is_staff or user.is_superuser):
                 cache.delete(rate_key)
+                if user_rate_key:
+                    cache.delete(user_rate_key)
                 raw_next = request.GET.get('next', '')
                 next_url = raw_next if url_has_allowed_host_and_scheme(
                     raw_next, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -96,6 +113,8 @@ def staff_login_view(request):
                     return render(request, 'dashboard/login.html', {'form': form}, status=503)
                 return redirect('academy_panel:verify_otp')
             cache.set(rate_key, (cache.get(rate_key) or 0) + 1, 300)
+            if user_rate_key:
+                cache.set(user_rate_key, (cache.get(user_rate_key) or 0) + 1, 300)
             messages.error(request, 'Invalid admin username or password.')
     else:
         form = StaffLoginForm()
@@ -179,6 +198,7 @@ def staff_verify_otp_view(request):
     })
 
 
+@require_POST
 def staff_logout_view(request):
     """Sign out of the Academy Admin Panel."""
     logout(request)
@@ -318,6 +338,8 @@ def content_hub_view(request):
         'gallery_count': GalleryItem.objects.count(),
         'achievements_count': Achievement.objects.count(),
         'banners_count': Banner.objects.count(),
+        'testimonials_count': Testimonial.objects.count(),
+        'branches_count': AcademyBranch.objects.count(),
         'active_nav': 'content',
     })
 
@@ -699,6 +721,7 @@ def manage_appearance_view(request):
         if settings_obj.owner_image
         else master_display_url
     )
+    team_display_url = settings_obj.team_image.url if settings_obj.team_image else ''
 
     return render(request, 'dashboard/content/appearance.html', {
         'appearance_form': appearance_form,
@@ -709,6 +732,7 @@ def manage_appearance_view(request):
         'founder_display_url': founder_display_url,
         'master_display_url': master_display_url,
         'owner_display_url': owner_display_url,
+        'team_display_url': team_display_url,
         'founder_using_default': not bool(settings_obj.founder_image),
         'master_using_default': not bool(settings_obj.current_master_image),
         'owner_using_default': not bool(settings_obj.owner_image),
@@ -725,6 +749,105 @@ def manage_appearance_view(request):
             or '8th Dan Black Belt • Chief Kung-Fu Master of Kerala'
         ),
         'preview_rank': (head_coach.rank_grade if head_coach and head_coach.rank_grade else '3rd Dan Black Belt'),
+    })
+
+
+@admin_panel_required
+def manage_testimonials_view(request):
+    """Add, edit, publish/hide, or delete student testimonials."""
+    edit_id = request.GET.get('edit')
+    instance = get_object_or_404(Testimonial, pk=edit_id) if edit_id and edit_id.isdigit() else None
+
+    if request.method == 'POST':
+        if request.POST.get('toggle_id'):
+            item = get_object_or_404(Testimonial, pk=request.POST.get('toggle_id'))
+            item.is_published = not item.is_published
+            item.save()
+            messages.success(request, f'Testimonial from "{item.name}" status updated.')
+            return redirect('academy_panel:manage_testimonials')
+
+        if request.POST.get('delete_id'):
+            item = get_object_or_404(Testimonial, pk=request.POST.get('delete_id'))
+            item.delete()
+            messages.success(request, 'Testimonial deleted.')
+            return redirect('academy_panel:manage_testimonials')
+
+        post_id = request.POST.get('testimonial_id')
+        target = get_object_or_404(Testimonial, pk=post_id) if post_id else None
+        form = TestimonialForm(request.POST, instance=target)
+        if form.is_valid():
+            saved = form.save()
+            messages.success(request, f'Testimonial from "{saved.name}" saved.')
+            return redirect('academy_panel:manage_testimonials')
+    else:
+        form = TestimonialForm(instance=instance)
+
+    return render(request, 'dashboard/content/testimonials.html', {
+        'testimonials': Testimonial.objects.all(),
+        'form': form,
+        'editing': instance,
+        'active_nav': 'testimonials',
+    })
+
+
+@admin_panel_required
+def manage_branches_view(request):
+    """Add, edit, activate/deactivate, or delete academy branches."""
+    edit_id = request.GET.get('edit')
+    instance = get_object_or_404(AcademyBranch, pk=edit_id) if edit_id and edit_id.isdigit() else None
+
+    if request.method == 'POST':
+        if request.POST.get('toggle_id'):
+            branch = get_object_or_404(AcademyBranch, pk=request.POST.get('toggle_id'))
+            branch.is_active = not branch.is_active
+            branch.save()
+            messages.success(
+                request,
+                f'"{branch.name}" is now {"Active" if branch.is_active else "Hidden"}.',
+            )
+            return redirect('academy_panel:manage_branches')
+
+        if request.POST.get('delete_id'):
+            branch = get_object_or_404(AcademyBranch, pk=request.POST.get('delete_id'))
+            branch.delete()
+            messages.success(request, 'Branch deleted.')
+            return redirect('academy_panel:manage_branches')
+
+        post_id = request.POST.get('branch_id')
+        target = get_object_or_404(AcademyBranch, pk=post_id) if post_id else None
+        form = AcademyBranchForm(request.POST, instance=target)
+        if form.is_valid():
+            saved = form.save()
+            messages.success(request, f'Branch "{saved.name}" saved.')
+            return redirect('academy_panel:manage_branches')
+    else:
+        form = AcademyBranchForm(instance=instance)
+
+    return render(request, 'dashboard/content/branches.html', {
+        'branches': AcademyBranch.objects.all(),
+        'form': form,
+        'editing': instance,
+        'active_nav': 'branches',
+    })
+
+
+@admin_panel_required
+def manage_team_view(request):
+    """Upload About-page team photo and edit the slogan under it."""
+    settings_obj = SiteSettings.objects.first() or SiteSettings.objects.create()
+    if request.method == 'POST':
+        form = TeamPhotoForm(request.POST, request.FILES, instance=settings_obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Team photo and slogan updated on the About page.')
+            return redirect('academy_panel:manage_team')
+    else:
+        form = TeamPhotoForm(instance=settings_obj)
+
+    return render(request, 'dashboard/content/team.html', {
+        'form': form,
+        'team_display_url': settings_obj.team_image.url if settings_obj.team_image else '',
+        'active_nav': 'team',
     })
 
 

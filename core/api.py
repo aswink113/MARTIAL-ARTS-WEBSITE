@@ -3,14 +3,14 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-PUBLIC_API_CACHE_KEY = "public_api_payload_v2"
+PUBLIC_API_CACHE_KEY = "public_api_payload_v3"
 PUBLIC_API_CACHE_TTL = 300
 from admissions.forms import AdmissionApplicationForm
 from core.forms import GeneralEnquiryForm
 from core.notifications import send_application_notification, send_enquiry_notification
 
 from achievements.models import Achievement
-from core.models import SiteSettings, Banner, UpcomingEvent
+from core.models import SiteSettings, Banner, UpcomingEvent, Testimonial, AcademyBranch
 from courses.models import Course, Instructor
 from gallery.models import GalleryItem, GalleryCategory
 from timetable.models import ClassSession
@@ -21,6 +21,19 @@ def _image_url(field):
         return field.url if field else ""
     except (ValueError, AttributeError):
         return ""
+
+
+def _is_rate_limited(request, scope, limit=10, window=300):
+    ip = (
+        request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
+        or request.META.get("REMOTE_ADDR", "unknown")
+    )
+    key = f"api_rl:{scope}:{ip}"
+    count = cache.get(key) or 0
+    if count >= limit:
+        return True
+    cache.set(key, count + 1, window)
+    return False
 
 
 @ensure_csrf_cookie
@@ -72,6 +85,9 @@ def public_data(request):
                 "owner_image_pos_x": int(getattr(settings_obj, "owner_image_pos_x", 50) or 50),
                 "owner_image_pos_y": int(getattr(settings_obj, "owner_image_pos_y", 20) or 20),
                 "owner_image_scale": float(getattr(settings_obj, "owner_image_scale", 1) or 1),
+                "team_image": _image_url(getattr(settings_obj, "team_image", None)),
+                "team_slogan": getattr(settings_obj, "team_slogan", "")
+                or "One dojo. One family. Discipline that lasts a lifetime.",
             } if settings_obj else {},
             "banners": [{"title": b.title, "subtitle": b.subtitle, "proof_point": b.proof_point,
                          "image": _image_url(b.image), "button_text": b.button_text,
@@ -113,6 +129,26 @@ def public_data(request):
                         "description": ev.description, "image": _image_url(ev.image),
                         "cta_label": ev.cta_label, "cta_url": ev.cta_url}
                        for ev in UpcomingEvent.objects.filter(is_published=True)],
+            "testimonials": [
+                {
+                    "quote": t.quote,
+                    "name": t.name,
+                    "role": t.role,
+                    "focus": t.focus,
+                }
+                for t in Testimonial.objects.filter(is_published=True)
+            ],
+            "branches": [
+                {
+                    "name": b.name,
+                    "address": b.address,
+                    "inCharge": b.in_charge,
+                    "phone": b.phone,
+                    "query": b.map_query,
+                    "mapUrl": b.map_url,
+                }
+                for b in AcademyBranch.objects.filter(is_active=True)
+            ],
         }
         cache.set(PUBLIC_API_CACHE_KEY, data, PUBLIC_API_CACHE_TTL)
     response = JsonResponse(data)
@@ -123,6 +159,8 @@ def public_data(request):
 @require_POST
 def submit_application(request):
     from json import JSONDecodeError, loads
+    if _is_rate_limited(request, "application", limit=10, window=300):
+        return JsonResponse({"error": "Too many requests. Please wait a few minutes and try again."}, status=429)
     try:
         payload = loads(request.body or b"{}")
         form = AdmissionApplicationForm(payload)
@@ -139,6 +177,8 @@ def submit_application(request):
 @require_POST
 def submit_enquiry(request):
     from json import JSONDecodeError, loads
+    if _is_rate_limited(request, "enquiry", limit=10, window=300):
+        return JsonResponse({"error": "Too many requests. Please wait a few minutes and try again."}, status=429)
     try:
         payload = loads(request.body or b"{}")
         form = GeneralEnquiryForm(payload)

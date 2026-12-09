@@ -243,11 +243,11 @@ def send_application_notification(application):
     """Notify ADMIN_ALERT_EMAIL when a visitor submits an admission/trial application."""
     now = timezone.localtime().strftime('%d %b %Y, %I:%M %p %Z')
     course_name = application.course.name if getattr(application, 'course', None) else 'General / Trial'
-    subject = f"[Greentrack Admission] {application.applicant_name} ({application.reference})"
+    subject = f"[Greentrack Admission] {application.student_name} ({application.reference})"
     body = (
         f"New Admission / Trial Application received:\n\n"
         f"Reference: {application.reference}\n"
-        f"Applicant: {application.applicant_name}\n"
+        f"Applicant: {application.student_name}\n"
         f"Phone: {application.phone}\n"
         f"Email: {application.email or 'Not provided'}\n"
         f"Course: {course_name}\n"
@@ -262,14 +262,17 @@ def send_application_notification(application):
     html_body = _render_email_html(
         badge_text="New Admission",
         badge_color="#0F766E",
-        title=f"New Application: {application.applicant_name}",
+        title=f"New Application: {application.student_name}",
         intro="A new admission or trial class application has been submitted online.",
         rows=[
             ("Reference", application.reference),
-            ("Applicant Name", application.applicant_name),
+            ("Applicant Name", application.student_name),
             ("Phone Number", application.phone),
             ("Email", application.email or "Not provided"),
             ("Selected Course", course_name),
+            ("Preferred Branch", application.preferred_branch or "—"),
+            ("Experience", application.experience),
+            ("Current Belt / Grade", application.current_belt or "—"),
             ("Submitted At", now),
         ],
         highlight_html=ref_box,

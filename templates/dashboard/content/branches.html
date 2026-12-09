@@ -1,0 +1,125 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Branches — {{ site_settings.academy_name }}{% endblock %}
+{% block page_heading %}Branch Details{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-0">Kozhikode Branches ({{ branches|length }})</h2>
+      <small class="text-muted">Update names, addresses, phones, and map links used on Home, About, and Contact.</small>
+    </div>
+    {% if editing %}
+      <a href="{% url 'academy_panel:manage_branches' %}" class="btn btn-danger fw-bold">
+        <i class="bi bi-plus-lg me-1"></i>Add Branch
+      </a>
+    {% else %}
+      <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#branchFormModal">
+        <i class="bi bi-plus-lg me-1"></i>Add Branch
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="row g-3">
+    {% for branch in branches %}
+      <div class="col-md-6 col-xl-4">
+        <div class="border rounded-3 p-3 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="badge bg-warning text-dark">#{{ branch.sort_order }}</span>
+            <span class="badge {% if branch.is_active %}bg-success-subtle text-success{% else %}bg-secondary{% endif %}">
+              {% if branch.is_active %}Active{% else %}Hidden{% endif %}
+            </span>
+          </div>
+          <h3 class="h6 fw-bold mb-1">{{ branch.name }}</h3>
+          <div class="small text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ branch.address }}</div>
+          {% if branch.in_charge %}
+            <div class="small text-muted mb-1"><i class="bi bi-person me-1"></i>{{ branch.in_charge }}</div>
+          {% endif %}
+          {% if branch.phone %}
+            <div class="small text-muted mb-3"><i class="bi bi-telephone me-1"></i>{{ branch.phone }}</div>
+          {% else %}
+            <div class="mb-3"></div>
+          {% endif %}
+          <div class="d-flex justify-content-between gap-1 pt-2 border-top mt-auto">
+            <div class="d-flex gap-1">
+              <a href="?edit={{ branch.pk }}" class="btn btn-sm btn-outline-dark">Edit</a>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="toggle_id" value="{{ branch.pk }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                  {% if branch.is_active %}Hide{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </div>
+            <form method="post" onsubmit="return confirm('Delete this branch?');">
+              {% csrf_token %}
+              <input type="hidden" name="delete_id" value="{{ branch.pk }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="text-center text-muted py-5">No branches yet. Click <strong>Add Branch</strong> to create one.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="modal fade" id="branchFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">{% if editing %}Edit Branch: {{ editing.name }}{% else %}Add Branch{% endif %}</h5>
+        {% if editing %}
+          <a href="{% url 'academy_panel:manage_branches' %}" class="btn-close" aria-label="Close"></a>
+        {% else %}
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        {% endif %}
+      </div>
+      <form method="post">
+        <div class="modal-body">
+          {% csrf_token %}
+          {% if editing %}<input type="hidden" name="branch_id" value="{{ editing.pk }}">{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'address' or field.name == 'map_url' or field.name == 'map_query' %}col-12{% else %}col-md-6{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  <div class="form-check mt-2">
+                    {{ field }}
+                    <label class="form-check-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  </div>
+                {% else %}
+                  <label class="form-label small fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          {% if editing %}
+            <a href="{% url 'academy_panel:manage_branches' %}" class="btn btn-outline-secondary">Cancel</a>
+          {% else %}
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          {% endif %}
+          <button type="submit" class="btn btn-dark fw-bold px-4">{% if editing %}Update{% else %}Add{% endif %} Branch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if editing or form.errors %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('branchFormModal');
+    if (el && typeof bootstrap !== 'undefined') new bootstrap.Modal(el).show();
+  });
+</script>
+{% endif %}
+{% endblock %}

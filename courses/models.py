@@ -27,7 +27,7 @@ class Instructor(models.Model):
 
     name = models.CharField(max_length=120)
     slug = models.SlugField(unique=True, blank=True)
-    role = models.CharField(max_length=100, default='Senior Instructor')
+    role = models.CharField(max_length=100, default='Senior Instructor', blank=True)
     is_head_coach = models.BooleanField(default=False)
     photo = models.ImageField(
         upload_to='instructors/',
@@ -37,17 +37,20 @@ class Instructor(models.Model):
     )
     disciplines = models.CharField(
         max_length=150,
+        blank=True,
+        default='',
         help_text='e.g. Shotokan Karate, Self-Defence',
     )
     rank_grade = models.CharField(
         max_length=100,
         default='Black Belt',
+        blank=True,
         help_text='Verified belt rank or coaching grade.',
     )
-    qualifications = models.CharField(max_length=220)
-    experience = models.CharField(max_length=100, help_text='e.g. 12+ Years Coaching')
-    biography = models.TextField()
-    sort_order = models.PositiveIntegerField(default=1)
+    qualifications = models.CharField(max_length=220, blank=True, default='')
+    experience = models.CharField(max_length=100, blank=True, default='', help_text='e.g. 12+ Years Coaching')
+    biography = models.TextField(blank=True, default='')
+    sort_order = models.PositiveIntegerField(default=1, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

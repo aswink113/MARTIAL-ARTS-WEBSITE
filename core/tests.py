@@ -1,6 +1,8 @@
 from datetime import date, time
 from io import BytesIO
+import json
 from PIL import Image
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth import get_user_model
@@ -20,6 +22,7 @@ User = get_user_model()
 
 class GreentrackWebsiteTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.settings = SiteSettings.objects.create(academy_name='Greentrack Martial Arts')
         self.banner = Banner.objects.create(title='Test Hero', subtitle='Karate & Boxing', is_active=True)
         self.age_kids = AgeCategory.objects.create(name='Kids', min_age=5, max_age=11)
@@ -51,79 +54,88 @@ class GreentrackWebsiteTests(TestCase):
         self.admin_user = User.objects.create_user(
             'admin', password='Password123!', is_staff=True, is_superuser=True,
         )
+        self.regular_user = User.objects.create_user(
+            'student', password='Password123!', is_staff=False, is_superuser=False,
+        )
 
-    def test_public_pages_render_200(self):
-        urls = [
-            reverse('home'),
-            reverse('course_list'),
-            reverse('course_detail', args=[self.active_course.slug]),
-            reverse('about'),
-            reverse('gallery_list'),
-            reverse('achievement_list'),
-            reverse('timetable'),
-            reverse('admission'),
-            reverse('contact'),
-            reverse('privacy'),
-        ]
-        for url in urls:
-            res = self.client.get(url)
-            self.assertEqual(res.status_code, 200, f'Failed URL: {url}')
+    def test_public_spa_and_api_render_200(self):
+        for path in ['/', '/courses', '/about', '/gallery', '/achievements', '/timetable', '/admission', '/contact']:
+            res = self.client.get(path)
+            self.assertEqual(res.status_code, 200, f'Failed SPA route: {path}')
+
+        api_res = self.client.get(reverse('public_data'))
+        self.assertEqual(api_res.status_code, 200)
+        payload = api_res.json()
+        course_names = [c['name'] for c in payload['courses']]
+        self.assertIn('Karate Training', course_names)
+        self.assertNotIn('Archived Class', course_names)
 
     def test_admission_validation_minor_requires_guardian_and_consent(self):
-        res = self.client.post(reverse('admission'), {
-            'student_name': 'Young Learner',
-            'date_of_birth': '2016-05-01',
-            'guardian_name': '',
-            'phone': '123',
-            'course': self.active_course.pk,
-            'experience': 'None / Complete Beginner',
-            'consent_given': '',
-        })
-        self.assertEqual(res.status_code, 200)
+        res = self.client.post(
+            reverse('submit_application'),
+            data=json.dumps({
+                'student_name': 'Young Learner',
+                'date_of_birth': '2016-05-01',
+                'guardian_name': '',
+                'phone': '123',
+                'course': self.active_course.pk,
+                'experience': 'None / Complete Beginner',
+                'consent_given': False,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 400)
         self.assertEqual(AdmissionApplication.objects.count(), 0)
 
     def test_admission_rejects_inactive_course(self):
-        res = self.client.post(reverse('admission'), {
-            'student_name': 'Adult Student',
-            'date_of_birth': '1995-05-01',
-            'guardian_name': '',
-            'phone': '+44 7700 900111',
-            'course': self.inactive_course.pk,
-            'experience': 'None / Complete Beginner',
-            'consent_given': 'on',
-        })
-        self.assertEqual(res.status_code, 200)
+        res = self.client.post(
+            reverse('submit_application'),
+            data=json.dumps({
+                'student_name': 'Adult Student',
+                'date_of_birth': '1995-05-01',
+                'guardian_name': '',
+                'phone': '+44 7700 900111',
+                'course': self.inactive_course.pk,
+                'experience': 'None / Complete Beginner',
+                'consent_given': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 400)
         self.assertEqual(AdmissionApplication.objects.count(), 0)
 
-    def test_valid_admission_creates_unguessable_ref_and_hides_private_data(self):
-        res = self.client.post(reverse('admission'), {
-            'student_name': 'Private Applicant Name',
-            'date_of_birth': '2015-04-10',
-            'guardian_name': 'Parent Secret Name',
-            'phone': '+44 7700 900123',
-            'email': 'secret@example.com',
-            'course': self.active_course.pk,
-            'experience': 'None / Complete Beginner',
-            'consent_given': 'on',
-        })
+    def test_valid_admission_creates_unguessable_ref(self):
+        res = self.client.post(
+            reverse('submit_application'),
+            data=json.dumps({
+                'student_name': 'Private Applicant Name',
+                'date_of_birth': '2015-04-10',
+                'guardian_name': 'Parent Secret Name',
+                'phone': '+44 7700 900123',
+                'email': 'secret@example.com',
+                'course': self.active_course.pk,
+                'experience': 'None / Complete Beginner',
+                'consent_given': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 201)
         self.assertEqual(AdmissionApplication.objects.count(), 1)
         app = AdmissionApplication.objects.first()
         self.assertTrue(app.reference.startswith('GMA-'))
-        self.assertRedirects(res, reverse('admission_success', args=[app.reference]))
+        self.assertEqual(res.json().get('reference'), app.reference)
 
-        confirm_res = self.client.get(reverse('admission_success', args=[app.reference]))
-        self.assertContains(confirm_res, app.reference)
-        self.assertNotContains(confirm_res, 'Private Applicant Name')
-        self.assertNotContains(confirm_res, 'Parent Secret Name')
-        self.assertNotContains(confirm_res, '+44 7700 900123')
-        self.assertNotContains(confirm_res, 'secret@example.com')
-
-    def test_single_admin_panel_full_editing_access(self):
-        # Unauthenticated visitors redirected to login
+    def test_single_admin_panel_access_control(self):
         res = self.client.get(reverse('academy_panel:overview'))
         self.assertEqual(res.status_code, 302)
 
-        # Single admin logs in and can access every editing section
+        # Non-staff user cannot access academy panel
+        self.client.login(username='student', password='Password123!')
+        res_non_staff = self.client.get(reverse('academy_panel:overview'))
+        self.assertEqual(res_non_staff.status_code, 302)
+        self.client.logout()
+
+        # Staff user can access every editing section
         self.client.login(username='admin', password='Password123!')
         admin_urls = [
             reverse('academy_panel:overview'),
@@ -141,6 +153,55 @@ class GreentrackWebsiteTests(TestCase):
         ]
         for url in admin_urls:
             self.assertEqual(self.client.get(url).status_code, 200, f'Failed admin URL: {url}')
+
+    def test_sqli_input_safety_and_logout_post_only(self):
+        # SQLi-like payload in login and admin search does not bypass auth or error
+        res_login = self.client.post(
+            reverse('academy_panel:login'),
+            {'username': "' OR '1'='1", 'password': "' OR '1'='1"},
+        )
+        self.assertEqual(res_login.status_code, 200)
+        self.assertFalse(res_login.wsgi_request.user.is_authenticated)
+
+        self.client.login(username='admin', password='Password123!')
+        res_search = self.client.get(reverse('academy_panel:applications'), {'q': "'; DROP TABLE admissions_admissionapplication; --"})
+        self.assertEqual(res_search.status_code, 200)
+
+        # GET logout must be rejected (405); POST logout succeeds
+        self.assertEqual(self.client.get(reverse('academy_panel:logout')).status_code, 405)
+        self.assertEqual(self.client.post(reverse('academy_panel:logout')).status_code, 302)
+
+    def test_login_rate_limit_enforced_across_spoofed_xff(self):
+        for i in range(8):
+            res = self.client.post(
+                reverse('academy_panel:login'),
+                {'username': 'admin', 'password': 'WrongPassword!'},
+                HTTP_X_FORWARDED_FOR=f'10.0.0.{i + 1}',
+            )
+            self.assertEqual(res.status_code, 200)
+
+        blocked = self.client.post(
+            reverse('academy_panel:login'),
+            {'username': 'admin', 'password': 'Password123!'},
+            HTTP_X_FORWARDED_FOR='10.0.0.99',
+        )
+        self.assertEqual(blocked.status_code, 429)
+
+    def test_public_api_rate_limit(self):
+        url = reverse('submit_enquiry')
+        for _ in range(10):
+            res = self.client.post(
+                url,
+                data=json.dumps({'name': 'Test', 'email': 'test@example.com', 'message': ''}),
+                content_type='application/json',
+            )
+            self.assertEqual(res.status_code, 400)
+        limited = self.client.post(
+            url,
+            data=json.dumps({'name': 'Test', 'email': 'test@example.com', 'message': ''}),
+            content_type='application/json',
+        )
+        self.assertEqual(limited.status_code, 429)
 
     def test_safe_image_validator(self):
         bad_file = SimpleUploadedFile('malware.exe', b'not-an-image', content_type='application/octet-stream')

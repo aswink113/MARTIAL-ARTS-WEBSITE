@@ -24,7 +24,9 @@ class AdmissionApplicationForm(forms.ModelForm):
             'email',
             'course',
             'preferred_time',
+            'preferred_branch',
             'experience',
+            'current_belt',
             'message',
             'consent_given',
         ]
@@ -54,7 +56,15 @@ class AdmissionApplicationForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'e.g. Weekday Evenings / Saturday Morning',
             }),
+            'preferred_branch': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Preferred branch',
+            }),
             'experience': forms.Select(attrs={'class': 'form-select'}),
+            'current_belt': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. Green Belt, Brown Belt, 1st Dan Black Belt',
+            }),
             'message': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 3,
@@ -84,10 +94,8 @@ class AdmissionApplicationForm(forms.ModelForm):
         if dob >= today:
             raise forms.ValidationError('Date of birth cannot be today or in the future.')
         age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
-        if age < 4:
-            raise forms.ValidationError('Applicants must be at least 4 years old to enrol.')
-        if age > 100:
-            raise forms.ValidationError('Please enter a valid date of birth.')
+        if age < 5 or age > 60:
+            raise forms.ValidationError('Applicants must be between 5 and 60 years old.')
         return dob
 
     def clean_course(self):
@@ -114,6 +122,9 @@ class AdmissionApplicationForm(forms.ModelForm):
         cleaned = super().clean()
         dob = cleaned.get('date_of_birth')
         guardian = (cleaned.get('guardian_name') or '').strip()
+        experience = cleaned.get('experience') or ''
+        current_belt = (cleaned.get('current_belt') or '').strip()
+        cleaned['current_belt'] = current_belt
         if dob:
             today = date.today()
             age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
@@ -122,4 +133,11 @@ class AdmissionApplicationForm(forms.ModelForm):
                     'guardian_name',
                     'Parent or guardian name is required for applicants under 18 years old.',
                 )
+        if experience == '3+ Years / Graded Belt' and not current_belt:
+            self.add_error(
+                'current_belt',
+                'Please enter your current belt or grade.',
+            )
+        if experience != '3+ Years / Graded Belt':
+            cleaned['current_belt'] = ''
         return cleaned

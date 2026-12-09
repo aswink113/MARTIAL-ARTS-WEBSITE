@@ -1,0 +1,331 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Our Team — {{ site_settings.academy_name }}{% endblock %}
+{% block page_heading %}Our Team Photo{% endblock %}
+
+{% block content %}
+<style>
+  .gt-team-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 991px) {
+    .gt-team-layout { grid-template-columns: 1fr; }
+  }
+
+  .gt-team-preview-shell {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(229, 30, 42, 0.28);
+    background:
+      radial-gradient(ellipse at 72% 18%, rgba(229, 30, 42, 0.16) 0%, transparent 52%),
+      linear-gradient(165deg, #0d1018 0%, #16121a 48%, #0b0e14 100%);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+  }
+  .gt-team-preview-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.7rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .gt-team-preview-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .gt-team-preview-dot:nth-child(1) { background: #ff5f57; }
+  .gt-team-preview-dot:nth-child(2) { background: #febc2e; }
+  .gt-team-preview-dot:nth-child(3) { background: #28c840; }
+  .gt-team-preview-url {
+    margin-left: 0.4rem;
+    flex: 1;
+    font-size: 0.62rem;
+    color: rgba(255, 255, 255, 0.42);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gt-team-preview-body {
+    padding: 1.1rem 1.15rem 1.25rem;
+  }
+  .gt-team-preview-kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #E6A23C;
+  }
+  .gt-team-preview-title {
+    margin: 0 0 0.95rem;
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1;
+  }
+  .gt-team-preview-title span:last-child {
+    color: #E51E2A;
+    margin-left: 0.3rem;
+  }
+  .gt-team-preview-frame {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background:
+      linear-gradient(135deg, rgba(229, 30, 42, 0.12), transparent 40%),
+      rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: grid;
+    place-items: center;
+  }
+  .gt-team-preview-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gt-team-preview-empty {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    color: rgba(255, 255, 255, 0.42);
+  }
+  .gt-team-preview-empty i {
+    font-size: 1.8rem;
+    color: rgba(229, 30, 42, 0.75);
+    display: block;
+    margin-bottom: 0.45rem;
+  }
+  .gt-team-preview-slogan {
+    margin: 0.85rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.35;
+  }
+  .gt-team-preview-note {
+    margin-top: 0.75rem;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .gt-team-editor {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 1.15rem 1.2rem 1.25rem;
+    background: rgba(255, 255, 255, 0.025);
+    height: 100%;
+  }
+  .gt-team-editor h3 {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .gt-team-editor .hint {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+  }
+  .gt-team-count {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .gt-team-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+    margin-top: 1.1rem;
+  }
+</style>
+
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-1">About Page — Our Team</h2>
+      <small class="text-muted">Live preview of the photo card and slogan visitors see on the About page.</small>
+    </div>
+    <a href="{% url 'home' %}about" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light">
+      <i class="bi bi-box-arrow-up-right me-1"></i>Open About Page
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="gtTeamForm">
+    {% csrf_token %}
+    <div class="gt-team-layout">
+      <aside class="gt-team-preview-shell" aria-label="About page live preview">
+        <div class="gt-team-preview-chrome">
+          <span class="gt-team-preview-dot"></span>
+          <span class="gt-team-preview-dot"></span>
+          <span class="gt-team-preview-dot"></span>
+          <span class="gt-team-preview-url">greentrackmartialarts.com — About / Our Team</span>
+        </div>
+        <div class="gt-team-preview-body">
+          <p class="gt-team-preview-kicker">COACHING FAMILY</p>
+          <h3 class="gt-team-preview-title"><span>Our</span><span>Team</span></h3>
+          <div class="gt-team-preview-frame" id="gtTeamLiveFrame">
+            {% if team_display_url %}
+              <img id="gtTeamLiveImg" src="{{ team_display_url }}" alt="Team preview">
+            {% else %}
+              <div class="gt-team-preview-empty" id="gtTeamLiveEmpty">
+                <i class="bi bi-people"></i>
+                <div class="fw-semibold">No team photo yet</div>
+                <small>Choose a wide group photo to preview it here</small>
+              </div>
+            {% endif %}
+          </div>
+          <p class="gt-team-preview-slogan" id="gtTeamLiveSlogan">
+            {{ form.team_slogan.value|default:"One dojo. One family. Discipline that lasts a lifetime." }}
+          </p>
+          <div class="gt-team-preview-note">Slogan sits under the image — outside the photo card.</div>
+        </div>
+      </aside>
+
+      <div class="gt-team-editor">
+        <h3>Upload &amp; Slogan</h3>
+        <p class="hint">Crop to 16:9 for the cleanest About-page card. Changes appear in the live preview before you save.</p>
+
+        <label class="form-label small fw-bold" for="{{ form.team_image.id_for_label }}">Team photo</label>
+        {{ form.team_image }}
+        {% if form.team_image.errors %}
+          <div class="text-danger small mt-1">{{ form.team_image.errors.0 }}</div>
+        {% endif %}
+        <div class="form-text mb-3">Wide coaching / dojo group shot works best.</div>
+
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <label class="form-label small fw-bold mb-0" for="{{ form.team_slogan.id_for_label }}">Team slogan</label>
+          <span class="gt-team-count" id="gtTeamSloganCount">0 / 220</span>
+        </div>
+        {{ form.team_slogan }}
+        {% if form.team_slogan.errors %}
+          <div class="text-danger small mt-1">{{ form.team_slogan.errors.0 }}</div>
+        {% endif %}
+        <div class="form-text">Short line under the photo — keep it punchy.</div>
+
+        <div class="gt-team-actions">
+          <button type="submit" class="btn btn-danger fw-bold px-4">
+            <i class="bi bi-check2-circle me-1"></i>Save Team Photo
+          </button>
+          {% if team_display_url %}
+            <button type="button" class="btn btn-outline-light" id="gtTeamViewBtn">
+              <i class="bi bi-eye me-1"></i>View Full
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const sloganInput = document.getElementById('{{ form.team_slogan.id_for_label }}');
+  const sloganEl = document.getElementById('gtTeamLiveSlogan');
+  const countEl = document.getElementById('gtTeamSloganCount');
+  const frame = document.getElementById('gtTeamLiveFrame');
+  const imageInput = document.getElementById('{{ form.team_image.id_for_label }}');
+  const fallbackSlogan = 'One dojo. One family. Discipline that lasts a lifetime.';
+  const savedUrlLiteral = "{% if team_display_url %}{{ team_display_url|escapejs }}{% endif %}";
+
+  function syncSlogan() {
+    if (!sloganInput || !sloganEl) return;
+    const value = (sloganInput.value || '').trim() || fallbackSlogan;
+    sloganEl.textContent = value;
+    if (countEl) {
+      countEl.textContent = (sloganInput.value || '').length + ' / 220';
+    }
+  }
+
+  function setLiveImage(url) {
+    if (!frame) return;
+    if (!url) {
+      frame.innerHTML =
+        '<div class="gt-team-preview-empty" id="gtTeamLiveEmpty">' +
+          '<i class="bi bi-people"></i>' +
+          '<div class="fw-semibold">No team photo yet</div>' +
+          '<small>Choose a wide group photo to preview it here</small>' +
+        '</div>';
+      return;
+    }
+    let img = document.getElementById('gtTeamLiveImg');
+    if (!img) {
+      frame.innerHTML = '<img id="gtTeamLiveImg" src="" alt="Team preview">';
+      img = document.getElementById('gtTeamLiveImg');
+    }
+    img.src = url;
+  }
+
+  function hookUploadPreview() {
+    if (!imageInput) return;
+    const card = imageInput._gtUploadCard;
+    if (!card) {
+      window.setTimeout(hookUploadPreview, 60);
+      return;
+    }
+
+    const previewImg = card.querySelector('.gt-upload-preview-img');
+    if (previewImg && previewImg.src) {
+      setLiveImage(previewImg.src);
+    }
+
+    if (typeof card.setCroppedPreview === 'function' && !card._gtTeamHooked) {
+      const original = card.setCroppedPreview.bind(card);
+      card.setCroppedPreview = function (url, w, h) {
+        original(url, w, h);
+        setLiveImage(url);
+      };
+      card._gtTeamHooked = true;
+    }
+
+    imageInput.addEventListener('change', function () {
+      const clearBox = imageInput.parentElement.querySelector('input[type="checkbox"][name$="-clear"]');
+      if (clearBox && clearBox.checked) {
+        setLiveImage('');
+        return;
+      }
+      const file = imageInput.files && imageInput.files[0];
+      if (file && file.type && file.type.startsWith('image/')) {
+        setLiveImage(URL.createObjectURL(file));
+      }
+    });
+
+    const clearBtn = card.querySelector('.gt-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        window.setTimeout(function () {
+          const clearBox = imageInput.parentElement.querySelector('input[type="checkbox"][name$="-clear"]');
+          if (clearBox && clearBox.checked) setLiveImage('');
+        }, 0);
+      });
+    }
+  }
+
+  if (sloganInput) {
+    sloganInput.setAttribute('maxlength', '220');
+    sloganInput.addEventListener('input', syncSlogan);
+  }
+  syncSlogan();
+  hookUploadPreview();
+
+  const viewBtn = document.getElementById('gtTeamViewBtn');
+  if (viewBtn && typeof window.gtOpenPictureViewer === 'function') {
+    viewBtn.addEventListener('click', function () {
+      const img = document.getElementById('gtTeamLiveImg');
+      const src = (img && img.src) || savedUrlLiteral;
+      if (src) window.gtOpenPictureViewer(src, 'Our Team Photo');
+    });
+  }
+})();
+</script>
+{% endblock %}

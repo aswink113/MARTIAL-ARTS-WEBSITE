@@ -531,7 +531,7 @@
   {{ appearance_form.owner_image_pos_y }}
   {{ appearance_form.owner_image_scale }}
 
-  <div class="gt-appear-grid mb-4">
+  <div class="mb-4">
     <div class="portal-card p-4">
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
         <div>
@@ -599,82 +599,33 @@
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="portal-card p-4">
-      <h2 class="h5 fw-bold mb-1">Owner Image Framing</h2>
-      <small class="text-muted d-block mb-3">Landscape homepage preview — adjust live position inside the chief instructor section.</small>
-
-      <div class="gt-page-preview" id="gtPagePreview">
-        <div class="gt-page-preview-chrome">
-          <span class="gt-page-preview-dot"></span>
-          <span class="gt-page-preview-dot"></span>
-          <span class="gt-page-preview-dot"></span>
-          <span class="gt-page-preview-url">greentrackmartialarts.com — Chief Instructor</span>
-        </div>
-        <div class="gt-page-preview-body">
-          <div class="gt-page-preview-copy">
-            <p class="eyebrow" id="gtPreviewEyebrow">{{ preview_master_title|upper }}</p>
-            <h3 id="gtPreviewName">{{ preview_master_name }}</h3>
-            <p class="sub" id="gtPreviewSub">Son of Founder <span id="gtPreviewFounderName">{{ preview_founder_name }}</span> • Torchbearer of Green Track</p>
-            <div class="gt-page-preview-pills">
-              <span id="gtPreviewRank">{{ preview_rank }}</span>
-              <span>Kung-Fu Since 2007</span>
-              <span>20+ Years Experience</span>
-            </div>
-            <div class="gt-page-preview-highlight">
-              <strong>Unified Multi-Branch Leadership</strong>
-              <p>Directs training quality across Areekkad, Thiruvannur, and Marad dojos.</p>
-            </div>
-            <div class="gt-page-preview-highlight d-none d-md-block">
-              <strong>Complete 4-Discipline Curriculum</strong>
-              <p>Karate, Kung-Fu, Boxing, and Self-Defense for ages 5–60.</p>
-            </div>
-          </div>
-
-          <div class="gt-owner-stage" id="gtOwnerStage" title="Drag to adjust focus">
-            {% if owner_display_url %}
-              <img
-                id="gtOwnerPreview"
-                src="{{ owner_display_url }}"
-                alt="Owner preview"
-                style="object-position: {{ appearance_form.instance.owner_image_pos_x|default:50 }}% {{ appearance_form.instance.owner_image_pos_y|default:20 }}%; transform: scale({{ appearance_form.instance.owner_image_scale|default:'1.00' }});"
-              >
-            {% else %}
-              <img id="gtOwnerPreview" src="" alt="" style="display:none;">
-              <div class="gt-owner-empty" id="gtOwnerEmpty">Upload an owner image to preview framing</div>
-            {% endif %}
-            <div class="gt-owner-stage-badge">
-              <span id="gtPreviewBadgeTitle">{{ preview_master_title }}</span>
-              <strong id="gtPreviewBadgeRank">{{ preview_rank }}</strong>
-            </div>
-          </div>
+  <div class="portal-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">Our Team</h2>
+        <small class="text-muted">Shown on the About page — team photo card with slogan underneath.</small>
+      </div>
+      <button type="submit" class="btn btn-danger fw-bold px-4">Save Leadership</button>
+    </div>
+    <div class="row g-4 align-items-start">
+      <div class="col-md-5">
+        <div class="gt-thumb" id="gtTeamThumb" style="width:100%;height:220px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.06);display:grid;place-items:center;">
+          {% if team_display_url %}
+            <img src="{{ team_display_url }}" alt="Our Team" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            <div class="gt-thumb-empty">No team photo</div>
+          {% endif %}
         </div>
       </div>
-      <p class="gt-owner-hint">
-        Drag the portrait to move focus · Size slider zooms
-        {% if owner_using_default and owner_display_url %}
-          · <span class="text-warning">Showing current website image</span>
-        {% endif %}
-      </p>
-
-      <label class="form-label small fw-bold" for="{{ appearance_form.owner_image.id_for_label }}">Owner image</label>
-      {{ appearance_form.owner_image }}
-      <div class="form-text mb-3">Optional separate owner shot — leave empty to reuse Current Master.</div>
-
-      <div class="gt-slider-row">
-        <label for="gtOwnerPosX">Position X<small>Left ↔ Right</small></label>
-        <input type="range" class="form-range" id="gtOwnerPosX" min="0" max="100" value="{{ appearance_form.instance.owner_image_pos_x|default:50 }}">
-        <output id="gtOwnerPosXOut">{{ appearance_form.instance.owner_image_pos_x|default:50 }}%</output>
-      </div>
-      <div class="gt-slider-row">
-        <label for="gtOwnerPosY">Position Y<small>Up ↕ Down</small></label>
-        <input type="range" class="form-range" id="gtOwnerPosY" min="0" max="100" value="{{ appearance_form.instance.owner_image_pos_y|default:20 }}">
-        <output id="gtOwnerPosYOut">{{ appearance_form.instance.owner_image_pos_y|default:20 }}%</output>
-      </div>
-      <div class="gt-slider-row mb-0">
-        <label for="gtOwnerScale">Size<small>Zoom in / out</small></label>
-        <input type="range" class="form-range" id="gtOwnerScale" min="80" max="200" step="1" value="{% widthratio appearance_form.instance.owner_image_scale|default:1 1 100 %}">
-        <output id="gtOwnerScaleOut">{{ appearance_form.instance.owner_image_scale|default:'1.00' }}×</output>
+      <div class="col-md-7">
+        <label class="form-label small fw-bold" for="{{ appearance_form.team_image.id_for_label }}">Team photo</label>
+        {{ appearance_form.team_image }}
+        <div class="form-text mb-3">Wide group photo works best.</div>
+        <label class="form-label small fw-bold" for="{{ appearance_form.team_slogan.id_for_label }}">Team slogan</label>
+        {{ appearance_form.team_slogan }}
+        <div class="form-text">Appears under the image card on the About page.</div>
       </div>
     </div>
   </div>
@@ -1229,6 +1180,7 @@
   wireThumb(founderInput, 'gtFounderThumb', function (url) {
     founderFrame.setPreviewSrc(url);
   });
+  wireThumb(document.getElementById('id_team_image'), 'gtTeamThumb');
   wireThumb(masterInput, 'gtMasterThumb', function (url) {
     if (!(ownerInput && ownerInput.files && ownerInput.files.length)) {
       ownerFrame.setPreviewSrc(url);
